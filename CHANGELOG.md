@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1-kitchen.1] - 2026-12-15
+
+Forked
+
 ## [1.2.0] - 2026-12-14
 
 The display stays responsive during updates: clock and buttons no longer wait
