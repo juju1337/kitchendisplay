@@ -7,14 +7,14 @@
 
 <img align="right" width="50%" alt="InkTavla on its 3D-printed stand, showing departures, calendar and weather" src="docs/images/display.png">
 
-InkTavla is a firmware for a 7.5" e-paper display that shows the day at a
+KitchenDisplay (orig. InkTavla) is a firmware for a 7.5" e-paper display that shows the day at a
 glance: the next departures of your station in Munich (or elsewhere in
 Bavaria), the weather and your calendar, below a short sentence that sums
 them up ("Guten Morgen. Mal Sonne, mal Wolken, bis 12°. Heute um 18:30: Kino
 mit Lena."). Everything runs on the display itself; no server, no account, no app. It is set up in the
 browser of your phone or computer.
 
-**Install: <https://fluddel94.github.io/InkTavla/>** (Chrome, Edge or
+**Install: <https://juju1337.github.io/kitchendisplay/>** (Chrome, Edge or
 Firefox 151 or later, on a computer)
 
 **Print the stand: [Slim Stand on MakerWorld](https://makerworld.com/models/3703269-slim-stand-for-seeed-trmnl-7-5-og-diy-kit)** (STL files and print
@@ -38,9 +38,9 @@ profiles; also in [`case/`](case/))
 
 ## Installing
 
-1. Open the **[web installer](https://fluddel94.github.io/InkTavla/)** and
+1. Open the **[web installer](https://juju1337.github.io/kitchendisplay/)** and
    connect the display with the USB cable.
-2. Press **Install InkTavla**, choose the serial port of the display and
+2. Press **Install KitchenDisplay**, choose the serial port of the display and
    wait about a minute.
 3. Enter your Wi-Fi when asked (Improv). The name and password go straight
    to the display and stay there.
@@ -113,7 +113,7 @@ See [docs/updating.md](docs/updating.md) and the [changelog](CHANGELOG.md).
   mean, Wi-Fi problems, starting over.
 - [System log](docs/system-log.md): KEY2 or the page *System* of the
   settings page tells why data is missing or the Wi-Fi drops.
-- Found a bug? [Open an issue](https://github.com/Fluddel94/InkTavla/issues/new/choose).
+- Found a bug? [Open an issue](https://github.com/juju1337/kitchendisplay/issues/new/choose).
   Please never post your Wi-Fi password, your calendar address or other
   personal details.
 
