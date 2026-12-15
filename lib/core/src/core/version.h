@@ -3,6 +3,6 @@
 namespace core {
 
 // Firmware version (Semantic Versioning). Keep in sync with CHANGELOG.md.
-inline constexpr char kFirmwareVersion[] = "1.2.5";
+inline constexpr char kFirmwareVersion[] = "1.99.1";
 
 }  // namespace core
