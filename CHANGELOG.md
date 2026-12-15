@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.99.1] - 2026-12-15
+
+Changed titles
+
 ## [1.2.5] - 2026-12-15
 
 Added build_flag
