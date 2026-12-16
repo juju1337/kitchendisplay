@@ -1,6 +1,6 @@
-# Contributing to InkTavla
+# Contributing to KitchenDisplay
 
-How InkTavla is built, tested and changed. How to install and use it is in
+How KitchenDisplay is built, tested and changed. How to install and use it is in
 the [README](README.md).
 
 ## Conventions
@@ -14,7 +14,7 @@ the [README](README.md).
   [docs/releasing.md](docs/releasing.md).
 - Code is formatted with `clang-format` (`.clang-format`, Google-based; the
   version is pinned, see [Formatting](#formatting)).
-- InkTavla is developed with the help of Claude; see
+- KitchenDisplay is developed with the help of Claude; see
   [Contributing](README.md#contributing) in the README for what that means
   for commits and pull requests.
 - Images and 3D models are committed without personal metadata
@@ -24,18 +24,18 @@ the [README](README.md).
   the history for good. PNG files keep no metadata at all (copyright notes
   are in README and `LICENSE`); other image formats (JPG, WebP, GIF) are not
   accepted, use PNG. An STL file may carry a header naming the project, the
-  license and the repository (`InkTavla case - CC BY-NC-SA 4.0 -
-  github.com/Fluddel94/InkTavla`); the check fails only for paths, user or
+  license and the repository (`KitchenDisplay case - CC BY-NC-SA 4.0 -
+  github.com/Fluddel94/KitchenDisplay`); the check fails only for paths, user or
   computer names and e-mail addresses in the header (binary STL: the first
   80 bytes, ASCII STL: the name behind `solid`/`endsolid`), and cleaning
   replaces such a header by that line.
 
-Bugs and ideas: [issues](https://github.com/Fluddel94/InkTavla/issues). For
+Bugs and ideas: [issues](https://github.com/Fluddel94/KitchenDisplay/issues). For
 a larger change, please open an issue first.
 
 ## Documentation
 
-- `README.md` – for users: what InkTavla is, installing, setting up, help.
+- `README.md` – for users: what KitchenDisplay is, installing, setting up, help.
 - `docs/` – for users in detail: the settings page, the screen, one page
   per widget (`docs/widgets/`), the configuration file, updating,
   troubleshooting and the system log.
@@ -280,7 +280,7 @@ Some tests draw complete screens with the real UI code and compare them
 with reference images in `test/fixtures/ui/`; the images are also written to
 `.pio/preview/` for viewing. The simulation of the main loop writes every
 panel refresh to `.pio/simulation/`. After an intended change of the appearance,
-update the references with `INKTAVLA_UPDATE_PREVIEWS=1 pio test -e native`
+update the references with `KitchenDisplay_UPDATE_PREVIEWS=1 pio test -e native`
 and strip metadata from them before committing with
 `python tools/png_strip.py` (checks and cleans the whole repository). The
 tools in `tools/` also run with the Python that comes with PlatformIO, e.g.
@@ -368,14 +368,14 @@ attaches the firmware to a draft release.
 | Tool | Use |
 |---|---|
 | `tools/png_strip.py` | Removes metadata from PNG files and personal details from STL headers (`--check` only looks); runs on each commit with the [Git hook](#git-hook). |
-| `tools/inktavla_config.py` | Sends `config.json` and the calendar address over USB, reads the log ([docs/configuration.md](docs/configuration.md#over-the-usb-cable)). The commands are plain text lines on the serial line, next to Improv; see `lib/core/src/core/config_command.h` for the protocol. |
+| `tools/KitchenDisplay_config.py` | Sends `config.json` and the calendar address over USB, reads the log ([docs/configuration.md](docs/configuration.md#over-the-usb-cable)). The commands are plain text lines on the serial line, next to Improv; see `lib/core/src/core/config_command.h` for the protocol. |
 | `tools/mock_device.py` | Serves the settings page with made-up data at `http://localhost:8080/?code=123456`, to try it without the display (the widgets' data from their `mock.json`). |
 | `tools/embed_web.py` | Inlines and compresses the settings page (`web/`) into `src/generated/settings_page.h` before every build (not in the repository), without the comment lines of its scripts. |
 | `tools/build_installer.py` | Builds the web installer ([below](#firmware-files-and-the-web-installer)). |
 | `tools/full_image.py` | Writes `firmware-full.bin` after the build. |
 | `tools/widget_sizes.py` | Flash used by each widget, from the map file of a firmware build (CI shows it in the summary of the run). |
 | `tools/frame_screen.py` | Draws `docs/images/screen-de.png` and `screen-en.png`, the pictures of the screen in the README, from the reference images `sim_briefing_morning.png` and `sim_briefing_morning_en.png`; run it when one of them changes (needs Pillow). |
-| `case/source/inktavla_case.py` | Makes the STL files and pictures of the case (`python case/source/inktavla_case.py slim`, and `slim-battery`); checks and its own requirements: [case/README.md](case/README.md). |
+| `case/source/KitchenDisplay_case.py` | Makes the STL files and pictures of the case (`python case/source/KitchenDisplay_case.py slim`, and `slim-battery`); checks and its own requirements: [case/README.md](case/README.md). |
 | `tools/fontgen/`, `tools/icongen/` | Generate the bitmap fonts and the symbols ([tools/fontgen/README.md](tools/fontgen/README.md)). |
 | `tools/check_ai_notes.py` | Warns about AI notes and chat session links (see [Conventions](#conventions)). |
 
@@ -401,7 +401,7 @@ which also attests that it built both files from the commit of the tag. The
 update button looks for `firmware.bin`; the web installer workflow takes
 `firmware-full.bin` and checks the attestation first. To check a downloaded
 file yourself (releases from 1.2.0 on):
-`gh attestation verify firmware.bin --repo Fluddel94/InkTavla`.
+`gh attestation verify firmware.bin --repo Fluddel94/KitchenDisplay`.
 
 The web installer (`installer/index.html`, built by
 `tools/build_installer.py`) is published on GitHub Pages for every release
@@ -429,7 +429,7 @@ Then open <http://localhost:8000/> in Chrome, Edge or Firefox 151+. The site
 is written to `.pio/installer/`.
 
 A fork can build with its own repository for the update button:
-`-DINKTAVLA_UPDATE_REPOSITORY=\"owner/name\"` in `build_flags`.
+`-DKitchenDisplay_UPDATE_REPOSITORY=\"owner/name\"` in `build_flags`.
 
 ## Flash layout
 
