@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for AI coding assistants working on InkTavla, the firmware of a 7.5"
+Notes for AI coding assistants working on KitchenDisplay, the firmware of a 7.5"
 e-ink display (ESP32-S3, PlatformIO, Arduino). People read
 [CONTRIBUTING.md](CONTRIBUTING.md); this file only adds what an assistant
 needs on top and points there instead of repeating it.
@@ -20,7 +20,7 @@ needs on top and points there instead of repeating it.
 ```sh
 pio test -e native                        # unit tests on the PC
 pio run -e xiao_esp32s3_plus              # firmware build
-INKTAVLA_UPDATE_PREVIEWS=1 pio test -e native   # rewrite reference images
+KitchenDisplay_UPDATE_PREVIEWS=1 pio test -e native   # rewrite reference images
 python tools/gen_widgets.py --check       # generated widget files up to date
 python -m unittest discover -s tools -p 'test_*.py'   # tests of the tools
 git ls-files -z '*.c' '*.cpp' '*.h' '*.hpp' | xargs -0 clang-format --dry-run -Werror
