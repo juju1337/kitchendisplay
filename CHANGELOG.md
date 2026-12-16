@@ -7,18 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.99.1] - 2026-12-15
-
-Changed titles
-
-## [1.2.5] - 2026-12-15
-
-Added build_flag
-
-## [1.2.4] - 2026-12-15
-
-Forked
-
 ### Changed
 
 - The switch "Wetter im Satz des Bands nennen" (`widgets.weather.band`) now
@@ -40,6 +28,18 @@ Forked
 - Departures: when a train is cancelled, the band sentence names the next
   one with the time the column shows (planned time plus delay), not the
   planned time alone.
+
+## [1.99.1] - 2026-12-15
+
+Changed titles
+
+## [1.2.5] - 2026-12-15
+
+Added build_flag
+
+## [1.2.4] - 2026-12-15
+
+Forked
 
 ## [1.2.0] - 2026-12-14
 
