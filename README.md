@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-white.png">
-    <img alt="InkTavla" src="docs/images/logo.png" width="440">
+    <img alt="KitchenDisplay" src="docs/images/logo.png" width="440">
   </picture>
 </p>
 
-<img align="right" width="50%" alt="InkTavla on its 3D-printed stand, showing departures, calendar and weather" src="docs/images/display.png">
+<img align="right" width="50%" alt="KitchenDisplay on its 3D-printed stand, showing departures, calendar and weather" src="docs/images/display.png">
 
-KitchenDisplay (orig. InkTavla) is a firmware for a 7.5" e-paper display that shows the day at a
+KitchenDisplay (orig. KitchenDisplay) is a firmware for a 7.5" e-paper display that shows the day at a
 glance: the next departures of your station in Munich (or elsewhere in
 Bavaria), the weather and your calendar, below a short sentence that sums
 them up ("Guten Morgen. Mal Sonne, mal Wolken, bis 12°. Heute um 18:30: Kino
@@ -21,7 +21,7 @@ Firefox 151 or later, on a computer)
 profiles; also in [`case/`](case/))
 
 <p align="center">
-  <img alt="The screen of InkTavla in German: departures, calendar and weather below the band with date, time and a sentence" src="docs/images/screen-de.png" width="50%"><img alt="The same morning in English with another layout: route and weather below the band" src="docs/images/screen-en.png" width="50%">
+  <img alt="The screen of KitchenDisplay in German: departures, calendar and weather below the band with date, time and a sentence" src="docs/images/screen-de.png" width="50%"><img alt="The same morning in English with another layout: route and weather below the band" src="docs/images/screen-en.png" width="50%">
 </p>
 <p align="center"><sub>The same morning in German and in English (setting <code>language</code>), with two of the layouts: three columns, or two wider ones with the route.</sub></p>
 
@@ -29,7 +29,7 @@ profiles; also in [`case/`](case/))
 
 - The [Seeed TRMNL 7.5" (OG) DIY Kit](https://wiki.seeedstudio.com/trmnl_7inch5_diy_kit_main_page/)
   (XIAO ESP32-S3 Plus, EE04 driver board, 7.5" 800×480 black-and-white
-  panel). It is the only hardware InkTavla is tested on.
+  panel). It is the only hardware KitchenDisplay is tested on.
 - A USB-C cable that carries data, and a computer with Chrome, Edge or
   Firefox (version 151 or later) for the installation.
 - A Wi-Fi with 2.4 GHz (the display does not use 5 GHz).
@@ -140,9 +140,9 @@ See [docs/updating.md](docs/updating.md) and the [changelog](CHANGELOG.md).
 
 ## Contributing
 
-How to build, test and change InkTavla: [CONTRIBUTING.md](CONTRIBUTING.md).
+How to build, test and change KitchenDisplay: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- InkTavla is developed with the help of Claude, Anthropic's AI assistant;
+- KitchenDisplay is developed with the help of Claude, Anthropic's AI assistant;
   every change is reviewed and committed by the maintainer.
 - Because this is stated here once, commits, pull requests and files carry no
   AI notes of their own (no co-author lines or "generated with" footers),
@@ -174,7 +174,7 @@ small symbols (calendar, location pin, stop sign) are our own, drawn by `tools/i
 
 ## License
 
-InkTavla is free software: you can redistribute it and/or modify it under the
+KitchenDisplay is free software: you can redistribute it and/or modify it under the
 terms of the GNU General Public License as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later
 version. It is distributed in the hope that it will be useful, but without any
