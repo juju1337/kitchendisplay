@@ -343,9 +343,12 @@ function el(tag, attrs, ...children) {
 }
 // Line symbols: 24 grid, stroke 1.75, round ends (drawn in currentColor by
 // style.css, svg.i). A widget without a symbol of its own gets "blank", a
-// plain square without meaning.
+// plain square without meaning. "db" keeps the shape of its 512 px
+// original: drawn on that grid, scaled down, with its own stroke and square
+// ends, and cut at the left edge as if the train ran into the picture.
 const ICONS = {
   train: '<rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M9 14.5h.01M15 14.5h.01M8 17l-2 4M16 17l2 4"/>',
+  db: '<g transform="translate(-8.543 -5.020) scale(0.06571)" stroke-width="20" stroke-linecap="butt"><path d="M40 143H290C318 143 335 150 350 160L465 241C474 248 478 255 478 268V300C478 321 461 338 440 338H40"/><path d="M478 257H368C361 257 355 251 355 244V212C355 195 375 182 392 190"/><rect x="38" y="190" width="259" height="60" rx="30"/><path d="M102 190V250M167 190V250M232 190V250"/><path d="M81 347A27 27 0 0 0 135 347M135 347A27 27 0 0 0 189 347M270 347A27 27 0 0 0 324 347M324 347A27 27 0 0 0 378 347M40 375H445"/></g>',
   cloud: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 7 18z"/>',
   car: '<path d="M5 16h14v-4l-2.2-4.6A2 2 0 0 0 15 6H9a2 2 0 0 0-1.8 1.4L5 12z"/><path d="M5 12h14M5 16v2.5M19 16v2.5M8.5 14h.01M15.5 14h.01"/>',
   cal: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
@@ -392,7 +395,7 @@ const hintOf = (f) => f.hint && el("p", { class: "hint", "data-t": f.hint });
 
 function pageState(id, page) {
   const w = { id, page, extra: page.extra || {}, places: {}, secretChange: undefined };
-  w.fields = (page.groups || []).flatMap((g) => g.fields.flatMap((f) => (f.type === "advanced" ? f.fields : [f])));
+  w.fields = (page.groups || []).flatMap((g) => g.fields.flatMap((f) => (f.type === "advanced" ? f.fields : f.mode ? [f.mode, f] : [f])));
   w.secret = w.fields.find((f) => f.type === "secret");
   w.input = (key) => $(fieldId(w, key));
   // undefined: unchanged, null: remove, text: new value.
@@ -417,9 +420,12 @@ const FIELD_ELS = {
     } }, f.choices.map(([v, label, small]) => el("button", { type: "button", "data-v": String(v) },
       el("span", { "data-t": label }), small && el("small", {}, small)))), hintOf(f)]
     : [el("label", { for: fieldId(w, f.key), "data-t": f.label }), el("select", { id: fieldId(w, f.key) }), hintOf(f)]),
-  // Room for the words, commas and spaces.
+  // Room for the words, commas and spaces; a mode ("all except" / "only")
+  // as a list box in the same row.
   list: (w, f) => [el("label", { for: fieldId(w, f.key), "data-t": f.label }),
-    el("input", { id: fieldId(w, f.key), type: "text", maxlength: f.max_items * (f.max_length + 8) }),
+    ((input) => (f.mode ? el("div", { class: "row" },
+      el("select", { id: fieldId(w, f.mode.key), class: "mode", "data-label": f.mode.label }), input) : input))(
+      el("input", { id: fieldId(w, f.key), type: "text", maxlength: f.max_items * (f.max_length + 8) })),
     el("p", { id: fieldId(w, f.key + "-err"), class: "err", hidden: true, "data-err": "" }), hintOf(f)],
   hint: (w, f) => [el("p", { class: "hint", "data-t": f.text })],
   part: (w, f) => w.extra.part(f.name, w),
@@ -705,6 +711,8 @@ function applyTexts() {
   document.querySelectorAll("[data-t]").forEach((e) => {
     e.textContent = e.closest("#secSystem") ? te(e.dataset.t) : t(e.dataset.t);
   });
+  // Names of controls without a visible label of their own.
+  document.querySelectorAll("[data-label]").forEach((e) => { e.setAttribute("aria-label", t(e.dataset.label)); });
   // Texts of widget.json that may hold links.
   document.querySelectorAll("[data-h]").forEach((e) => { e.innerHTML = t(e.dataset.h); });
 }

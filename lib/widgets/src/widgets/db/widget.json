@@ -1,0 +1,267 @@
+{
+  "id": "db",
+  "order": 15,
+  "name": {"de": "DB Abfahrten", "en": "DB departures"},
+  "min_step": "S",
+  "band": true,
+  "api": true,
+  "settings_routes": true,
+  "secret": {
+    "name": "db_api_key",
+    "label": "DB API key",
+    "config_keys": ["api_key", "db_api_key"],
+    "noun": "key",
+    "help": [
+      "Your own API key of DB OpenBoards (input is hidden).",
+      "developers.deutschebahn.com -> your application -> Client Secret (API key); the client ID goes into the configuration."
+    ]
+  },
+  "settings": {
+    "icon": "db",
+    "provider": "OpenBoards",
+    "band": {
+      "label": {
+        "de": "Ausfälle im Satz des Bands nennen",
+        "en": "Mention cancellations in the band sentence"
+      }
+    },
+    "groups": [
+      {
+        "title": {"de": "Zugang zu DB OpenBoards", "en": "Access to DB OpenBoards"},
+        "fields": [
+          {
+            "type": "text",
+            "key": "client_id",
+            "label": {"de": "Client ID", "en": "Client ID"},
+            "max": 64,
+            "hint": {
+              "de": "Steht im Marketplace unter „Anwendungen“ bei deiner Anwendung.",
+              "en": "Shown in the Marketplace under “Applications” with your application."
+            }
+          },
+          {
+            "type": "secret",
+            "label": {"de": "Neuer API-Key", "en": "New API key"},
+            "states": {
+              "set": {"de": "API-Key gesetzt", "en": "API key set"},
+              "unset": {"de": "kein API-Key", "en": "no API key"},
+              "removing": {"de": "wird beim Speichern gelöscht", "en": "deleted when saving"},
+              "replacing": {"de": "wird beim Speichern ersetzt", "en": "replaced when saving"}
+            },
+            "check": {
+              "pattern": "^\\S*$",
+              "message": {
+                "de": "Der API-Key darf keine Leerzeichen enthalten.",
+                "en": "The API key must not contain spaces."
+              }
+            },
+            "hint": {
+              "de": "Jeder braucht einen eigenen, kostenlosen Zugang im DB API Marketplace. Der API-Key heißt dort „Client Secret (API Key)“; er wird hier nie angezeigt und lässt sich nicht auslesen, nur ersetzen oder löschen.",
+              "en": "Everybody needs an own free access in the DB API Marketplace. The API key is called “Client Secret (API Key)” there; it is never shown here and cannot be read back, only replaced or deleted."
+            },
+            "help": {
+              "title": {"de": "So bekommst du einen Zugang", "en": "How to get an access"},
+              "steps": [
+                {
+                  "de": "Im <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/start\" target=\"_blank\" rel=\"noopener\">DB API Marketplace</a> registrieren; dafür braucht es ein DB Kundenkonto (wie bei bahn.de), das sich dabei auch anlegen lässt.",
+                  "en": "Register in the <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/start\" target=\"_blank\" rel=\"noopener\">DB API Marketplace</a>; this needs a DB customer account (as on bahn.de), which can be created on the way."
+                },
+                {
+                  "de": "„Neue Anwendung erstellen“, einen Titel eingeben (z. B. „InkTavla“), die Umleitungs-URL leer lassen. Das angezeigte „Client Secret (API Key)“ gleich kopieren – es erscheint nur dieses eine Mal.",
+                  "en": "“Create new application” (“Neue Anwendung erstellen”), enter a title (e.g. “InkTavla”), leave the redirect URL empty. Copy the “Client Secret (API Key)” shown at once – it appears only this one time."
+                },
+                {
+                  "de": "Bei <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards\" target=\"_blank\" rel=\"noopener\">OpenBoards</a> im Nutzungsplan „Free“ auf „Abonnieren“ klicken, die Anwendung auswählen und das Abonnement bestätigen.",
+                  "en": "At <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards\" target=\"_blank\" rel=\"noopener\">OpenBoards</a>, click “Subscribe” (“Abonnieren”) at the usage plan “Free”, choose the application and confirm the subscription."
+                },
+                {
+                  "de": "Die Client ID der Anwendung und den API-Key hier eintragen und „Zugang testen“ drücken.",
+                  "en": "Enter the client ID of the application and the API key here and press “Test access”."
+                }
+              ],
+              "note": {
+                "de": "Der Plan „Free“ kostet nichts und erlaubt 10 Anfragen pro Sekunde; das Display fragt einmal pro Minute. Mit deinem Zugang gelten die Bedingungen der DB für dich.",
+                "en": "The plan “Free” costs nothing and allows 10 requests per second; the display asks once a minute. With your access, the terms of DB apply to you."
+              }
+            },
+            "test": {"de": "Zugang testen", "en": "Test access"},
+            "remove": {"de": "API-Key löschen", "en": "Delete API key"},
+            "required": true
+          }
+        ]
+      },
+      {
+        "title": {"de": "Bahnhof", "en": "Station"},
+        "fields": [
+          {
+            "type": "text",
+            "key": "station",
+            "label": {"de": "EVA-Nummer des Bahnhofs", "en": "EVA number of the station"},
+            "max": 8,
+            "hint": {
+              "de": "Sieben Ziffern, z. B. 8000261 für München Hbf. Die Nummer steht z. B. im Wikipedia-Artikel des Bahnhofs (Infokasten, „IBNR“).",
+              "en": "Seven digits, e.g. 8000261 for München Hbf. The number is given e.g. in the Wikipedia article of the station (info box, “IBNR”)."
+            }
+          },
+          {"type": "part", "name": "check"}
+        ]
+      },
+      {
+        "title": {"de": "Züge", "en": "Trains"},
+        "fields": [
+          {
+            "type": "switch",
+            "key": "long_distance",
+            "label": {"de": "Fernverkehr (ICE, IC, EC …)", "en": "Long-distance (ICE, IC, EC …)"},
+            "default": true
+          },
+          {
+            "type": "switch",
+            "key": "regional",
+            "label": {"de": "Regionalverkehr (RE, RB …)", "en": "Regional (RE, RB …)"},
+            "default": true
+          },
+          {
+            "type": "switch",
+            "key": "suburban",
+            "label": {"de": "S-Bahn", "en": "S-Bahn"},
+            "default": true
+          },
+          {
+            "type": "list",
+            "key": "filter",
+            "label": {"de": "Filter: Linien, Züge oder Ziele", "en": "Filter: lines, trains or destinations"},
+            "mode": {
+              "type": "choice",
+              "key": "filter_mode",
+              "label": {"de": "Filter", "en": "Filter"},
+              "default": "hide",
+              "choices": [
+                ["hide", {"de": "alle außer", "en": "all except"}],
+                ["only", {"de": "nur", "en": "only"}]
+              ]
+            },
+            "max_items": 10,
+            "max_length": 32,
+            "too_many": {"de": "Höchstens {n} Einträge.", "en": "At most {n} entries."},
+            "hint": {
+              "de": "„alle außer“ blendet die genannten Züge aus, „nur“ zeigt nur sie. Durch Komma getrennt, z. B. „S8, RE9, ICE, Augsburg“. Linien und Züge gelten genau („S1“ ist nicht „S11“, „ICE“ sind alle ICE), bei Zielen genügt ein Teil des Namens. Leer: kein Filter.",
+              "en": "“all except” hides the trains named, “only” shows only them. Separated by commas, e.g. “S8, RE9, ICE, Augsburg”. Lines and trains must match exactly (“S1” is not “S11”, “ICE” means all ICE), for destinations part of the name is enough. Empty: no filter."
+            }
+          }
+        ]
+      },
+      {
+        "title": {"de": "Anzeige", "en": "Display"},
+        "fields": [
+          {
+            "type": "choice",
+            "key": "time_format",
+            "label": {"de": "Abfahrtszeit als", "en": "Departure time as"},
+            "style": "seg",
+            "default": "delay",
+            "keep": true,
+            "choices": [
+              ["delay", {"de": "Plan + Verspätung", "en": "Planned + delay"}, "15:15 +9"],
+              ["clock", {"de": "Tatsächliche Zeit", "en": "Actual time"}, "15:24"]
+            ]
+          },
+          {
+            "type": "choice",
+            "key": "incidents",
+            "label": {
+              "de": "Störungsmeldungen unter dem Bahnhof",
+              "en": "Disruption messages under the station"
+            },
+            "style": "seg",
+            "default": 1,
+            "choices": [
+              [0, {"de": "Aus", "en": "Off"}],
+              [1, {"de": "1 Zeile", "en": "1 line"}],
+              [2, {"de": "2 Zeilen", "en": "2 lines"}]
+            ]
+          },
+          {
+            "type": "switch",
+            "key": "split",
+            "label": {
+              "de": "Fernverkehr und Regionalverkehr getrennt",
+              "en": "Long-distance and regional apart"
+            },
+            "default": false,
+            "hint": {
+              "de": "Zwei Abschnitte untereinander; die S-Bahn gehört zum Regionalverkehr.",
+              "en": "Two sections one below the other; the S-Bahn belongs to the regional trains."
+            }
+          }
+        ]
+      }
+    ],
+    "foot": {
+      "de": "Datenquelle: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. InkTavla ist ein unabhängiges Projekt; die Anfragen gehen direkt vom Display an die DB, und mit deinem Zugang gelten ihre Bedingungen für dich. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Hinweise zur Nutzung</a>",
+      "en": "Data source: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. InkTavla is an independent project; the requests go directly from the display to DB, and with your access its terms apply to you. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Notes on the use</a>"
+    },
+    "texts": {
+      "checkStation": {
+        "de": "Bahnhof prüfen",
+        "en": "Check station"
+      },
+      "stationOk": {
+        "de": "Gefunden: {name}",
+        "en": "Found: {name}"
+      },
+      "stationEmpty": {
+        "de": "Für diese Nummer kennt die DB in den nächsten 8 Stunden keine Abfahrten. Stimmt die Nummer?",
+        "en": "DB knows no departures for this number in the next 8 hours. Is the number right?"
+      },
+      "stationNone": {
+        "de": "Bitte zuerst die EVA-Nummer eingeben.",
+        "en": "Please enter the EVA number first."
+      },
+      "accessOk": {
+        "de": "Der Zugang funktioniert.",
+        "en": "The access works."
+      },
+      "err_no_key": {
+        "de": "Es ist noch kein API-Key gesetzt.",
+        "en": "No API key is set yet."
+      },
+      "err_no_client": {
+        "de": "Die Client ID fehlt.",
+        "en": "The client ID is missing."
+      },
+      "err_no_time": {
+        "de": "Das Display kennt die Uhrzeit noch nicht. Versuche es in einer Minute noch einmal.",
+        "en": "The display does not know the time yet. Try again in a minute."
+      },
+      "err_access": {
+        "de": "Die DB lehnt den Zugang ab. Stimmen Client ID und API-Key, und ist OpenBoards für die Anwendung abonniert?",
+        "en": "DB rejects the access. Are the client ID and API key right, and is OpenBoards subscribed for the application?"
+      },
+      "err_station": {
+        "de": "Die DB kennt keinen Bahnhof mit dieser Nummer.",
+        "en": "DB knows no station with this number."
+      },
+      "err_quota": {
+        "de": "Zu viele Anfragen. Versuche es gleich noch einmal.",
+        "en": "Too many requests. Try again in a moment."
+      },
+      "err_network": {
+        "de": "Die DB war nicht erreichbar. Versuche es gleich noch einmal.",
+        "en": "DB could not be reached. Try again in a moment."
+      }
+    },
+    "sketch": {
+      "rank": 20,
+      "alone": {
+        "de": "Der RE9 um 15:15 nach Augsburg fällt aus, der nächste fährt um 15:45.",
+        "en": "The RE9 at 15:15 to Augsburg is cancelled, the next one leaves at 15:45."
+      },
+      "pair": {
+        "de": "Der RE9 um 15:15 nach Augsburg fällt aus.",
+        "en": "The RE9 at 15:15 to Augsburg is cancelled."
+      },
+      "many": {"de": "RE9 um 15:15 fällt aus.", "en": "RE9 at 15:15 cancelled."}
+    }
+  }
+}
