@@ -50,6 +50,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one with the time the column shows (planned time plus delay), not the
   planned time alone.
 
+## [1.99.2] - 2026-12-17
+
+Merged changes from upstream
+
 ## [1.99.1] - 2026-12-15
 
 Changed titles
