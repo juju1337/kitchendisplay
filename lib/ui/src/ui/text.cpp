@@ -208,21 +208,33 @@ std::string fitEvenly(const Font& font, std::string_view text, int max_width) {
     start = slash + 1;
   }
 
-  size_t max_length = 0;
-  for (const std::string& p : parts) max_length = std::max(max_length, utf8Length(p));
-
-  for (size_t k = max_length > 1 ? max_length - 1 : 0; k >= 1; k--) {
+  // Every part gets one character more in turn, from the left, as long as
+  // the whole still fits: short parts become complete, the others share
+  // the rest of the width.
+  std::vector<size_t> lengths(parts.size(), 1);
+  const auto joined = [&]() {
     std::string result;
     for (size_t i = 0; i < parts.size(); i++) {
-      std::string p = parts[i];
-      if (utf8Length(p) > k) p = trimmed(prefix(p, k)) + ".";
       if (i > 0) result += "/";
-      result += p;
+      result += utf8Length(parts[i]) > lengths[i] ? trimmed(prefix(parts[i], lengths[i])) + "."
+                                                  : parts[i];
     }
-    if (textWidth(font, result) <= max_width) return result;
-    if (k == 1) break;
+    return result;
+  };
+  if (textWidth(font, joined()) > max_width) return fitText(font, text, max_width);
+  for (bool grown = true; grown;) {
+    grown = false;
+    for (size_t i = 0; i < parts.size(); i++) {
+      if (lengths[i] >= utf8Length(parts[i])) continue;
+      lengths[i]++;
+      if (textWidth(font, joined()) <= max_width) {
+        grown = true;
+      } else {
+        lengths[i]--;
+      }
+    }
   }
-  return fitText(font, text, max_width);
+  return joined();
 }
 
 namespace {
@@ -269,22 +281,35 @@ namespace {
 // a whole line.
 constexpr size_t kMinHyphenatedWord = 7;
 
+// The part of `word` between slashes around `offset` ("Anna" in "Anna/Paul").
+std::string_view partAt(std::string_view word, size_t offset) {
+  const size_t before = word.rfind('/', offset - 1);
+  const size_t begin = before == std::string_view::npos ? 0 : before + 1;
+  return word.substr(begin, word.find('/', offset) - begin);
+}
+
 // Breaks `word` so that the first part with its hyphen fits into `room`
-// pixels; compound boundaries are preferred to syllable breaks. False if no
-// break fits.
+// pixels; compound boundaries are preferred to syllable breaks. The parts
+// between slashes count as words of their own: "Anna/Paul" is only broken
+// after the slash, a long part is hyphenated as usual and fills the line
+// ("Anna/Stellwerks-störung"). False if no break fits.
 bool splitForHyphen(const Font& font, const std::string& word, int room, int line_width,
                     std::string& head, std::string& tail) {
-  if (utf8Length(word) < kMinHyphenatedWord && textWidth(font, word) <= line_width) return false;
   const std::vector<HyphenPoint> points = hyphenationPoints(word);
   int best = -1;
   bool best_compound = false;
   for (size_t k = 0; k < points.size(); k++) {
     const HyphenPoint& p = points[k];
+    const bool slash = word[p.offset - 1] == '/';
+    if (!slash) {
+      const std::string_view part = partAt(word, p.offset);
+      if (utf8Length(part) < kMinHyphenatedWord && textWidth(font, part) <= line_width) continue;
+    }
     const std::string first = word.substr(0, p.offset) + (p.at_hyphen ? "" : "-");
     if (textWidth(font, first) > room) continue;
-    if (best < 0 || (p.compound && !best_compound) || (p.compound == best_compound)) {
+    if (best < 0 || slash || p.compound || !best_compound) {
       best = static_cast<int>(k);
-      best_compound = p.compound;
+      best_compound = p.compound && !slash;  // any break of the next part goes further
     }
   }
   if (best < 0) return false;

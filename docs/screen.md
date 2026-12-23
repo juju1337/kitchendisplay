@@ -34,7 +34,7 @@ columns of the widgets are described on their own pages:
 
 The screen has two layouts: **band + 3** (three columns) and **band + 2**
 (two wide columns). The layout follows from the number of widgets chosen
-on the settings page (page *Layout und Darstellung*) or in `layout.slots`
+on the settings page (page *Widgets und Layout*) or in `layout.slots`
 (see [configuration.md](configuration.md#general-settings)).
 
 The columns only come in three widths, the size steps **S** (214 px),
@@ -45,9 +45,12 @@ The columns only come in three widths, the size steps **S** (214 px),
 | 3 entries | band + 3 | one of M and two of S: 280 \| 214 \| 214 px |
 | 2 entries | band + 2 | two of L: 367 \| 367 px |
 
-In band + 3 the wide column (M) is the first one from the left whose widget
-needs M, so `["calendar", "weather", "mvg"]` gives 214 | 214 | 280 px.
-Without such a widget the first column is the wide one.
+In band + 3 the settings page saves which column is the wide one (M):
+`"wide": 3` gives 214 | 214 | 280 px, and a widget that needs only S keeps
+the wide column too. Without `layout.wide` the wide column is the first one
+from the left whose widget needs M, so `["calendar", "weather", "mvg"]`
+gives 214 | 214 | 280 px; without such a widget the first column is the
+wide one.
 
 The columns are 26 px apart, with dotted lines in the middle that can be
 switched off (`layout.dividers`). Band + 2 with departures and weather:
