@@ -106,6 +106,11 @@ source with its last update and the next fetch.
   one with the time the column shows (planned time plus delay), not the
   planned time alone.
 
+## [1.99.4] - 2026-12-18
+
+Merged changes from upstream
+
+
 ## [1.99.3] - 2026-12-18
 
 Merged changes from upstream
