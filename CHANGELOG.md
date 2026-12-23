@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   slash instead of inside a name ("An-na/Paul"), in event titles and
   disruption messages. Long words next to a slash are still hyphenated.
 
-## [1.99.4] - 2026-12-23
+## [1.99.5] - 2026-12-23
 
 Merged changes from upstream
 
