@@ -1,0 +1,71 @@
+{
+  "id": "muellabfuhr",
+  "order": 35,
+  "name": {"de": "Müllabfuhr", "en": "Garbage Collection"},
+  "min_step": "S",
+  "band": false,
+  "api": true,
+  "settings": {
+    "icon": "cal",
+    "provider": "AWM / iCal",
+    "groups": [
+      {
+        "title": {"de": "Abfuhrkalender", "en": "Collection calendars"},
+        "fields": [
+          {
+            "type": "text",
+            "key": "url",
+            "label": {"de": "Kalender 1 (ICS-Adresse)", "en": "Calendar 1 (ICS address)"},
+            "max": 1024,
+            "hint": {
+              "de": "Adresse der ICS-Datei, z. B. vom Abfuhrkalender des AWM München (Rest-, Bio- und Papiertonne). Sie beginnt mit https:// und gilt meist für ein ganzes Jahr.",
+              "en": "Address of the ICS file, e.g. from the AWM Munich collection calendar (general waste, organic and paper bins). It starts with https:// and usually covers a whole year."
+            }
+          },
+          {
+            "type": "text",
+            "key": "url2",
+            "label": {"de": "Kalender 2 (z. B. Gelbe Tonne)", "en": "Calendar 2 (e.g. yellow bin)"},
+            "max": 1024
+          },
+          {
+            "type": "text",
+            "key": "url3",
+            "label": {"de": "Kalender 3 (z. B. Folgejahr)", "en": "Calendar 3 (e.g. next year)"},
+            "max": 1024,
+            "hint": {
+              "de": "Kalender werden zusammengeführt: So lässt sich die Adresse des nächsten Jahres schon vor dem Jahreswechsel eintragen.",
+              "en": "Calendars are merged: so the address of the next year can be entered before the year changes."
+            }
+          },
+          {
+            "type": "text",
+            "key": "url4",
+            "label": {"de": "Kalender 4", "en": "Calendar 4"},
+            "max": 1024
+          }
+        ]
+      },
+      {
+        "title": {"de": "Filter", "en": "Filter"},
+        "fields": [
+          {
+            "type": "list",
+            "key": "exclude",
+            "label": {
+              "de": "Tonnen ausblenden mit diesen Wörtern im Namen",
+              "en": "Hide bins with these words in the name"
+            },
+            "max_items": 10,
+            "max_length": 32,
+            "too_many": {"de": "Höchstens {n} Wörter.", "en": "At most {n} words."},
+            "hint": {
+              "de": "Durch Komma getrennt, z. B. „Papier“. Groß- und Kleinschreibung egal, ein Teil des Namens genügt.",
+              "en": "Separated by commas, e.g. “paper”. Upper and lower case do not matter, part of the name is enough."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
