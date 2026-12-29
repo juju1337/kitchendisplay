@@ -25,12 +25,12 @@ the [README](README.md).
   are in README and `LICENSE`); other image formats (JPG, WebP, GIF) are not
   accepted, use PNG. An STL file may carry a header naming the project, the
   license and the repository (`KitchenDisplay case - CC BY-NC-SA 4.0 -
-  github.com/Fluddel94/KitchenDisplay`); the check fails only for paths, user or
+  github.com/juju1337/KitchenDisplay`); the check fails only for paths, user or
   computer names and e-mail addresses in the header (binary STL: the first
   80 bytes, ASCII STL: the name behind `solid`/`endsolid`), and cleaning
   replaces such a header by that line.
 
-Bugs and ideas: [issues](https://github.com/Fluddel94/KitchenDisplay/issues). For
+Bugs and ideas: [issues](https://github.com/juju1337/KitchenDisplay/issues). For
 a larger change, please open an issue first.
 
 ## Documentation
@@ -401,7 +401,7 @@ which also attests that it built both files from the commit of the tag. The
 update button looks for `firmware.bin`; the web installer workflow takes
 `firmware-full.bin` and checks the attestation first. To check a downloaded
 file yourself (releases from 1.2.0 on):
-`gh attestation verify firmware.bin --repo Fluddel94/KitchenDisplay`.
+`gh attestation verify firmware.bin --repo juju1337/KitchenDisplay`.
 
 The web installer (`installer/index.html`, built by
 `tools/build_installer.py`) is published on GitHub Pages for every release
