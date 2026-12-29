@@ -5,7 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.99.10] - 2026-12-28
+
+Added new Muellabfuhr Widget
+
+### Added
+
+- New widget **Müllabfuhr** / **Garbage Collection** (`muellabfuhr`): the next
+  date of every bin from one to four iCal files (made for the collection
+  calendar of the AWM Munich; a second file for the yellow bin or next year
+  can be added), as "Heute", "Morgen", "Übermorgen", "Mittwoch (in 3 Tagen)"
+  and from the same weekday of the next week on with the date, each bin with
+  a small symbol (bin, banana, newspaper, recycling symbol). Read once a
+  day; holiday notices ("Achtung …") are left out. See
+  `docs/widgets/muellabfuhr.md`.
 
 ## [1.3.1] - 2026-12-23
 

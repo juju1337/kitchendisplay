@@ -6,7 +6,7 @@ how the screen is laid out and how the sentence of the band is made. The
 columns of the widgets are described on their own pages:
 [MVG departures](widgets/departures.md), [DB departures](widgets/db.md),
 [weather](widgets/weather.md), [calendar](widgets/calendar.md),
-[route](widgets/route.md), [Wi-Fi QR code](widgets/wifi_qr.md).
+[garbage collection](widgets/muellabfuhr.md), [route](widgets/route.md), [Wi-Fi QR code](widgets/wifi_qr.md).
 
 ## Updates and old data
 
