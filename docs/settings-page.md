@@ -53,7 +53,8 @@ column stay in the file. The second line of a row tells the current
 entries of its page (for example "MVG · Marienplatz · Zwei Richtungen");
 a row shows at most one mark: **n Fehler** / **n errors**, **Einrichten** /
 **Set up** (departures without a station, weather without a place,
-calendar without an address, route without a key, start or goal) or **geändert** / **changed** (differs from
+calendar without an address, route without a key, start or goal,
+garbage collection without a link or a bin) or **geändert** / **changed** (differs from
 the settings as loaded, not saved yet). In a window at least 860 px wide
 the overview stays on the left and the chosen page is shown on the right
 (without a page chosen, "Widgets und Layout"). The bar with **Speichern und neu starten** / **Save
@@ -62,7 +63,7 @@ something is changed); it saves the changes of all pages at once. A row
 whose page has an entry to correct shows **1 Fehler** / **1 error**; a
 problem the display reports when saving is listed at the top of the
 overview, with a link to its page. At the top of the page of a widget that
-has something for the band (departures, weather, calendar, route) is a switch that
+has something for the band (departures, weather, calendar, garbage collection, route) is a switch that
 turns its part of the band sentence on or off (on by default, the calendar off).
 
 - **Widgets und Layout / Widgets and layout:** the arrangement of the
@@ -103,6 +104,10 @@ turns its part of the band sentence on or off (on by default, the calendar off).
   [the calendar](widgets/calendar.md#the-calendar-address)), and the settings
   of the column under **Anzeige** / **Display**, **Filter** and **Abruf** /
   **Updates**.
+- **Müllabfuhr / Garbage collection:** the links of the collection
+  calendars with **Kalender prüfen** / **Check calendar** (lists the bins
+  found, also before saving), bins entered by hand, dotted lines and a
+  filter; see [garbage collection](widgets/garbage.md#setting-it-up).
 - **Route:** four parts. **Schlüssel** /
   **Key**: the own TomTom key (enter, test, replace or delete; a short
   guide for MyTomTom opens while none is set). **Strecke** / **Route**:

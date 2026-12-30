@@ -70,6 +70,12 @@ class Content {
   // the minute does not refresh the panel a second time; the first data and
   // data after a failure are still drawn at once.
   virtual bool drawsAtOnce() const { return true; }
+  // How long updates may fail before the display shows it (age hint, or a
+  // message while there is no data yet).
+  virtual int64_t graceMs(bool has_data) const {
+    (void)has_data;
+    return Freshness::kGraceMs;
+  }
 
   // A successful fetch taking at least this long is logged with its
   // duration (it holds up the other sources). A source that

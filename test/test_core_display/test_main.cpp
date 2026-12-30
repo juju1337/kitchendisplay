@@ -194,6 +194,18 @@ void test_freshness_without_data() {
   TEST_ASSERT_TRUE(f.state(70000) == DataState::kNotSetUp);
 }
 
+void test_freshness_with_a_longer_grace_period() {
+  Freshness f;
+  f.setGrace(3600000, 7200000);
+  f.failure(0);
+  TEST_ASSERT_TRUE(f.state(3599999) == DataState::kWaiting);
+  TEST_ASSERT_TRUE(f.state(3600000) == DataState::kNoData);
+  f.success(4000000, kWall);
+  f.failure(5000000);
+  TEST_ASSERT_TRUE(f.state(5000000 + 7199999) == DataState::kFresh);
+  TEST_ASSERT_TRUE(f.state(5000000 + 7200000) == DataState::kStale);
+}
+
 // --- Refresh planning -----------------------------------------------------------
 
 void test_region_differs_checks_only_the_region() {
@@ -1034,6 +1046,7 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_freshness_bridges_short_failures);
   RUN_TEST(test_freshness_without_data);
+  RUN_TEST(test_freshness_with_a_longer_grace_period);
   RUN_TEST(test_region_differs_checks_only_the_region);
   RUN_TEST(test_planner_full_first_then_partial_then_full_after_interval);
   RUN_TEST(test_controller_first_step_fetches_and_shows_full);

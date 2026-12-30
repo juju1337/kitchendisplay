@@ -57,6 +57,8 @@ struct Schedule {
   // outside it after an attempt inside), then on to the next opening. For
   // the route without traffic.
   bool after_window = false;
+  // Longest delay before another attempt, 0 = the regular interval.
+  uint32_t retry_max_s = 0;
 };
 
 // Due-based scheduler.

@@ -12,39 +12,6 @@ namespace {
 constexpr char kPath[] = "widgets.calendar";
 
 // "exclude": a list of words (strings); empty ones are skipped.
-std::vector<std::string> readExclude(JsonObjectConst section, core::ConfigIssues& issues) {
-  std::vector<std::string> words;
-  JsonVariantConst value = section["exclude"];
-  if (value.isNull()) return words;
-  const std::string path = core::configPath(kPath, "exclude");
-  if (!value.is<JsonArrayConst>()) {
-    issues.push_back({path, "must be a list of words, e.g. [\"Geburtstag\"]"});
-    return words;
-  }
-  for (JsonVariantConst item : value.as<JsonArrayConst>()) {
-    if (!item.is<const char*>()) {
-      issues.push_back({path, "every entry must be a word in quotes, others ignored"});
-      continue;
-    }
-    std::string word = item.as<const char*>();
-    while (!word.empty() && word.back() == ' ') word.pop_back();
-    while (!word.empty() && word.front() == ' ') word.erase(word.begin());
-    if (word.empty()) continue;
-    if (word.size() > kMaxExcludeLength) {
-      issues.push_back({path, "\"" + word + "\" is longer than " +
-                                  std::to_string(kMaxExcludeLength) + " bytes, ignored"});
-      continue;
-    }
-    if (words.size() >= kMaxExcludeWords) {
-      issues.push_back(
-          {path, "at most " + std::to_string(kMaxExcludeWords) + " words, the others are ignored"});
-      break;
-    }
-    words.push_back(ui::toUpper(word));
-  }
-  return words;
-}
-
 }  // namespace
 
 Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues) {
@@ -77,19 +44,53 @@ Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues) {
   d.more = core::readBool(section, "more", d.more, kPath, issues);
   d.location = core::readBool(section, "location", d.location, kPath, issues);
   d.wrap = core::readBool(section, "wrap", d.wrap, kPath, issues);
-  d.exclude = readExclude(section, issues);
+  d.exclude = readExclude(section, kPath, issues);
   c.calendar.refresh_minutes = core::readInt(section, "refresh_minutes", c.calendar.refresh_minutes,
                                              kMinRefreshMinutes, kMaxRefreshMinutes, kPath, issues);
   return c;
 }
 
-bool excluded(const DisplayConfig& config, std::string_view title) {
-  if (config.exclude.empty()) return false;
+bool excluded(const std::vector<std::string>& words, std::string_view title) {
+  if (words.empty()) return false;
   const std::string upper = ui::toUpper(title);
-  for (const std::string& word : config.exclude) {
+  for (const std::string& word : words) {
     if (upper.find(word) != std::string::npos) return true;
   }
   return false;
+}
+
+std::vector<std::string> readExclude(JsonObjectConst section, const char* path_of_section,
+                                     core::ConfigIssues& issues) {
+  std::vector<std::string> words;
+  JsonVariantConst value = section["exclude"];
+  if (value.isNull()) return words;
+  const std::string path = core::configPath(path_of_section, "exclude");
+  if (!value.is<JsonArrayConst>()) {
+    issues.push_back({path, "must be a list of words, e.g. [\"Geburtstag\"]"});
+    return words;
+  }
+  for (JsonVariantConst item : value.as<JsonArrayConst>()) {
+    if (!item.is<const char*>()) {
+      issues.push_back({path, "every entry must be a word in quotes, others ignored"});
+      continue;
+    }
+    std::string word = item.as<const char*>();
+    while (!word.empty() && word.back() == ' ') word.pop_back();
+    while (!word.empty() && word.front() == ' ') word.erase(word.begin());
+    if (word.empty()) continue;
+    if (word.size() > kMaxExcludeLength) {
+      issues.push_back({path, "\"" + word + "\" is longer than " +
+                                  std::to_string(kMaxExcludeLength) + " bytes, ignored"});
+      continue;
+    }
+    if (words.size() >= kMaxExcludeWords) {
+      issues.push_back(
+          {path, "at most " + std::to_string(kMaxExcludeWords) + " words, the others are ignored"});
+      break;
+    }
+    words.push_back(ui::toUpper(word));
+  }
+  return words;
 }
 
 }  // namespace widgets::calendar

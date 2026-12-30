@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- New widget **garbage collection** (`garbage`): which bin is emptied today,
+  tomorrow and next, from the iCal address of your operator's collection
+  calendar (tested with the AWM Munich; two addresses, e.g. for this and
+  the next year) or from bins entered by hand with a date and an interval.
+  The settings page checks a calendar before it is saved, the column tells
+  in time that a calendar ends, and the band names the bins in the evening
+  before and in the morning. Based on the widget by
+  [juju1337](https://github.com/juju1337/kitchendisplay).
+
 ## [1.3.1] - 2026-12-23
 
 A small version: events of several days take up less room in the calendar,

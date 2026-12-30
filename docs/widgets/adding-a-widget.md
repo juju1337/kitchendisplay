@@ -67,15 +67,17 @@ redraws the minute; the widgets keep their own seconds:
 | 20–45 | departures (MVG, DB) |
 | 46–59 | route |
 
-- Rare or large fetches (every few minutes or less often) take 2–15.
+- Rare or large fetches (every few minutes or less often) take 2–15. The
+  garbage collection asks once a week and spreads over the whole week.
 - Fetches every minute take a free range, not the one of the departures or
   the route.
 - Always with `spread_s`, so that not all devices ask a service in the same
   second (fair use).
 
 After a failure the core waits `retry_s`, doubling with every further
-failure up to the regular interval; after HTTP 429 (too many requests) it
-pauses 30 minutes. The widget does nothing for this if it fetches over
+failure up to the regular interval (or `retry_max_s`); after HTTP 429 (too many requests) it
+pauses 30 minutes. A failure is shown after 60 s; data that stays right for
+longer (e.g. the dates of a year) can override `graceMs()` and `bandPartStaysRight()`. The widget does nothing for this if it fetches over
 `core/http.h` like the others. Overlapping seconds are no error: fetches run
 one after the other (the shortest interval first), the later one only waits.
 

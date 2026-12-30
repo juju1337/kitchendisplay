@@ -2,6 +2,7 @@
 
 #include <unity.h>
 
+#include <algorithm>
 #include <vector>
 
 #include "core/scheduler.h"
@@ -97,6 +98,22 @@ void test_failure_retries_after_retry_delay() {
   TEST_ASSERT_EQUAL_UINT32(2, s.failures(id));
   s.markSuccess(id, 20000, kWall + 21);
   TEST_ASSERT_EQUAL_UINT32(0, s.failures(id));
+}
+
+void test_retry_delay_has_an_own_limit() {
+  Scheduler s;
+  Schedule schedule;
+  schedule.interval_s = 7 * 24 * 3600;
+  schedule.retry_s = 60;
+  schedule.retry_max_s = 3600;
+  const int id = s.add(schedule);
+  int64_t now = 0;
+  for (int i = 0; i < 10; i++) {
+    s.markFailure(id, now, 0);
+    const int64_t wait = s.msUntilNextDue(now);
+    TEST_ASSERT_EQUAL_INT64(std::min<int64_t>(int64_t{60000} << i, 3600000), wait);
+    now += wait;
+  }
 }
 
 void test_retry_never_later_than_next_regular_slot() {
@@ -353,6 +370,7 @@ int main() {
   RUN_TEST(test_aligned_task_without_wall_clock_uses_plain_interval);
   RUN_TEST(test_missed_slot_is_caught_up_once);
   RUN_TEST(test_failure_retries_after_retry_delay);
+  RUN_TEST(test_retry_delay_has_an_own_limit);
   RUN_TEST(test_retry_never_later_than_next_regular_slot);
   RUN_TEST(test_request_now_makes_task_due);
   RUN_TEST(test_next_due_is_the_earliest_task);

@@ -195,7 +195,7 @@ std::vector<AgendaDay> buildAgenda(const Occurrences& occurrences, int64_t now_s
       const bool timed_start = !o.all_day && o.first_day == d;
       if (!display.all_day && !timed_start) continue;
       const std::string_view summary(o.summary.data(), o.summary.size());
-      if (excluded(display, summary)) continue;
+      if (excluded(display.exclude, summary)) continue;
       Entry entry;
       // Emoji become icons (or disappear): the fonts have no emoji.
       entry.title = ui::mapEmoji(summary);

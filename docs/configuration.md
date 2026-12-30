@@ -117,6 +117,7 @@ Each widget reads its own section under `widgets`, named by its ID.
 | `widgets.db` | DB departures | [db.md](widgets/db.md#settings) |
 | `widgets.weather` | Weather | [weather.md](widgets/weather.md#settings) |
 | `widgets.calendar` | Calendar | [calendar.md](widgets/calendar.md#settings) |
+| `widgets.garbage` | Garbage collection | [garbage.md](widgets/garbage.md#settings) |
 | `widgets.route` | Route | [route.md](widgets/route.md#settings) |
 | `widgets.wifi_qr` | Wi-Fi QR code | [wifi_qr.md](widgets/wifi_qr.md#settings) |
 

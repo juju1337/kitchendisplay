@@ -85,6 +85,7 @@ More: [the settings page](docs/settings-page.md),
 | [DB departures](docs/widgets/db.md) | <a href="docs/widgets/db.md"><img src="docs/images/widget-db-departures.png" width="110" alt="Departure list of the DB widget"></a> | Trains of one station in Germany (long-distance, regional, S-Bahn) with delays, platforms, cancellations and disruptions.<br><sub>Data from: Deutsche Bahn OpenBoards API (your own free access)</sub> |
 | [Weather](docs/widgets/weather.md) | <a href="docs/widgets/weather.md"><img src="docs/images/widget-weather.png" width="110" alt="Weather curve with symbols and the next days"></a> | Today as a curve with symbols, the next days.<br><sub>Data from: Open-Meteo</sub> |
 | [Calendar](docs/widgets/calendar.md) | <a href="docs/widgets/calendar.md"><img src="docs/images/widget-calendar.png" width="110" alt="Calendar column with today and tomorrow"></a> | Today, the next day with events and the rest of the week.<br><sub>Data from: Your calendar's private iCal address (Google, Outlook, Nextcloud, iCloud, …)</sub> |
+| [Garbage collection](docs/widgets/garbage.md) | <a href="docs/widgets/garbage.md"><img src="docs/images/widget-garbage.png" width="110" alt="Bins emptied today, tomorrow and later"></a> | Which bin is emptied today, tomorrow and next.<br><sub>Data from: The iCal address of your collection calendar (tested with the AWM Munich), or dates entered by you</sub> |
 | [Route](docs/widgets/route.md) | <a href="docs/widgets/route.md"><img src="docs/images/widget-route.png" width="110" alt="Route with travel time and alternatives"></a> | Travel time by car with the traffic of now, the route with its jams and up to two alternatives.<br><sub>Data from: TomTom Routing API (your own free key)</sub> |
 | [Wi-Fi QR code](docs/widgets/wifi_qr.md) | <a href="docs/widgets/wifi_qr.md"><img src="docs/images/widget-wifi-qr.png" width="110" alt="Wi-Fi QR code with network name and password"></a> | A code that lets a phone join your guest network, with name and password.<br><sub>Data from: Entered by you; nothing is fetched</sub> |
 
@@ -142,6 +143,8 @@ See [docs/updating.md](docs/updating.md) and the [changelog](CHANGELOG.md).
   ([notes on the use](docs/widgets/db.md#using-the-openboards-api)).
 - **Calendar:** your own calendar, requested only from the service that
   publishes it.
+- **Garbage collection:** requested only from the address you enter. It
+  usually names your street; it is an ordinary setting and part of a backup.
 
 ## Contributing
 
@@ -169,6 +172,11 @@ How to build, test and change InkTavla: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [esptool](https://github.com/espressif/esptool) | 5.6.0 (pioarduino) | GPL-2.0-or-later | Merges `firmware-full.bin` during the build; a build tool, not part of the firmware |
 | [ESP Web Tools](https://github.com/esphome/esp-web-tools) | 10.4.0 | Apache-2.0 | Web installer page only (bundles esptool-js, Lit, Material Web, tslib), downloaded from npm when the site is built, not part of the firmware or the repository |
 
+The garbage collection widget (`lib/widgets/src/widgets/garbage/`) is based on
+the one by [juju1337](https://github.com/juju1337/kitchendisplay), changed
+and extended for InkTavla; four of its symbols are by juju1337 as well
+(`tools/icongen/garbage_icons.py`).
+
 Station list of the DB departures (`lib/widgets/src/widgets/db/station_list.cpp`):
 from OpenStation of DB InfraGO AG, under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/), reduced to EVA
@@ -192,7 +200,8 @@ warranty; without even the implied warranty of merchantability or fitness for
 a particular purpose. The full text is in [LICENSE](LICENSE)
 (SPDX: `GPL-3.0-or-later`).
 
-Copyright (C) 2026 Fluddel94
+Copyright (C) 2026 Fluddel94  
+Garbage collection widget: Copyright (C) 2026 juju1337 and Fluddel94
 
 Exceptions:
 
