@@ -23,7 +23,7 @@ const ui::Font& kDateFont = ui::fonts::kRobotoCondensedMedium15;
 constexpr int kTextX = 28;      // after the symbol (20 px)
 constexpr int kIconAbove = 17;  // top of the symbol above the baseline of the name
 constexpr int kDateGap = 8;     // between a name and its date
-constexpr int kBottom = 8;      // free below the last baseline
+constexpr int kBottom = 6;      // free below the last baseline: room for a "p"
 // The notice about uncertain dates looks this far ahead.
 constexpr int kUncertainDays = 7;
 // Dates read per bin for the room that is left.
