@@ -80,7 +80,6 @@ class WasteSource : public DataSource {
   explicit WasteSource(Source& api, Config config = {});
 
   const char* id() const override { return "muellabfuhr"; }
-  const char* logName() const override { return "waste"; }
   SetupMessage setupMessage(ui::Language language) const override;
 
   bool fetches() const override { return true; }

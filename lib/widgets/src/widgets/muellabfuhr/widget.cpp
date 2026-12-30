@@ -175,7 +175,7 @@ bool WasteSource::fetch(int64_t wall_s) {
     return false;
   }
   if (rejected > 0 && !rejected_noted_) {
-    core::logWarning("waste", "%u of %u calendar addresses rejected or no iCal file",
+    core::logWarning("muellabfuhr", "%u of %u calendar addresses rejected or no iCal file",
                      static_cast<unsigned>(rejected), static_cast<unsigned>(count));
   }
   rejected_noted_ = rejected > 0;
