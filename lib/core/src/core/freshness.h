@@ -26,11 +26,8 @@ class Freshness {
 
   void success(int64_t now_ms, int64_t wall_s);
   void failure(int64_t now_ms);
-  // Until the first success and after it; kGraceMs if not set.
-  void setGrace(int64_t without_data_ms, int64_t with_data_ms) {
-    grace_ms_[0] = without_data_ms;
-    grace_ms_[1] = with_data_ms;
-  }
+  // How long failures are bridged; kGraceMs if not set.
+  void setGrace(int64_t grace_ms) { grace_ms_ = grace_ms; }
   void setNotSetUp(bool not_set_up) { not_set_up_ = not_set_up; }
 
   DataState state(int64_t now_ms) const;
@@ -40,7 +37,7 @@ class Freshness {
   int64_t lastSuccessWall() const { return last_success_wall_s_; }
 
  private:
-  int64_t grace_ms_[2] = {kGraceMs, kGraceMs};
+  int64_t grace_ms_ = kGraceMs;
   bool not_set_up_ = false;
   bool has_data_ = false;
   bool failing_ = false;

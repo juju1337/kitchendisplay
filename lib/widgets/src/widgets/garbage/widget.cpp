@@ -19,6 +19,7 @@ constexpr char kPath[] = "widgets.garbage";
 constexpr const char* kKindNames[] = {"general", "organic", "paper", "packaging",
                                       "glass",   "garden",  "other"};
 constexpr const char* kUrlKeys[] = {"url", "url2"};
+constexpr const char* kFileKeys[] = {"file", "file2"};
 
 // "2027-01-14"; false if it is no date.
 bool readDay(const char* text, int64_t& day) {
@@ -66,6 +67,21 @@ Bins readOwn(JsonObjectConst section, core::ConfigIssues& issues) {
     own.push_back(std::move(bin));
   }
   return own;
+}
+
+std::string dayText(int64_t day, const char* format) {
+  int y = 0, m = 0, d = 0;
+  calendar::civilFromDays(day, y, m, d);
+  char text[40];
+  std::snprintf(text, sizeof(text), format, y, m, d);
+  return text;
+}
+
+// Tells the addresses apart without keeping them: they name a street (FNV-1a).
+uint32_t addressKey(const std::string& url) {
+  uint32_t key = 2166136261u;
+  for (const char c : url) key = (key ^ static_cast<uint8_t>(c)) * 16777619u;
+  return key;
 }
 
 // Sorted, every day once; a certain date wins over an uncertain one.
@@ -124,19 +140,27 @@ Kind kindOf(const std::string& name) {
 Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues) {
   Config c;
   if (section.isNull()) return c;
-  core::reportUnknownKeys(section, {"url", "url2", "bins", "exclude", "lines", "band"}, kPath,
-                          issues);
-  for (size_t i = 0; i < kMaxUrls; i++) {
+  core::reportUnknownKeys(
+      section, {"url", "url2", "file", "file2", "bins", "exclude", "lines", "band"}, kPath, issues);
+  for (size_t i = 0; i < kMaxCalendars; i++) {
     c.urls[i] =
         ui::trimmed(core::readString(section, kUrlKeys[i], "", kMaxUrlBytes, kPath, issues));
+    JsonVariantConst file = section[kFileKeys[i]];
+    if (file.isNull()) continue;
+    c.files[i] = readBins(file["bins"].as<JsonArrayConst>());
+    if (c.files[i].empty()) {
+      issues.push_back({core::configPath(kPath, kFileKeys[i]), "has no bins with dates, ignored"});
+    } else {
+      c.urls[i].clear();
+    }
   }
   c.exclude = calendar::readExclude(section, kPath, issues);
   c.own = readOwn(section, issues);
-  c.lines = core::readBool(section, "lines", false, kPath, issues);
+  c.lines = core::readBool(section, "lines", true, kPath, issues);
   return c;
 }
 
-Bins binsFrom(const calendar::Occurrences& occurrences, const std::vector<std::string>& exclude) {
+Bins binsFrom(const calendar::Occurrences& occurrences) {
   Bins bins;
   for (const calendar::Occurrence& o : occurrences) {
     std::string title = ui::trimmed(std::string(o.summary.data(), o.summary.size()));
@@ -144,7 +168,7 @@ Bins binsFrom(const calendar::Occurrences& occurrences, const std::vector<std::s
     const bool maybe = ui::toUpper(title).rfind(kNotice, 0) == 0;
     if (maybe) title = ui::trimmed(title.substr(sizeof(kNotice) - 1));
     const std::string name = ui::trimmed(withoutLead(title.substr(0, title.find(','))));
-    if (name.empty() || calendar::excluded(exclude, name)) continue;
+    if (name.empty()) continue;
     Bin* bin = find(bins, name);
     if (bin == nullptr) {
       if (bins.size() >= kMaxBins) continue;
@@ -154,6 +178,43 @@ Bins binsFrom(const calendar::Occurrences& occurrences, const std::vector<std::s
     bin->dates.push_back({o.first_day, maybe});
   }
   for (Bin& bin : bins) tidy(bin.dates);
+  return bins;
+}
+
+void writeBins(JsonArray target, const Bins& bins) {
+  for (const Bin& bin : bins) {
+    std::string dates;
+    for (const Date& date : bin.dates) {
+      if (!dates.empty()) dates += ' ';
+      dates += dayText(date.day, "%04d%02d%02d");
+      if (date.maybe) dates += '?';
+    }
+    JsonObject item = target.add<JsonObject>();
+    item["name"] = bin.name;
+    item["dates"] = dates;
+  }
+}
+
+Bins readBins(JsonArrayConst list) {
+  Bins bins;
+  for (JsonVariantConst item : list) {
+    Bin bin;
+    bin.name = ui::trimmed(item["name"] | "");
+    bin.kind = kindOf(bin.name);
+    const char* p = item["dates"] | "";
+    int y = 0, m = 0, d = 0, n = 0;
+    while (std::sscanf(p, " %4d%2d%2d%n", &y, &m, &d, &n) == 3) {
+      p += n;
+      const bool maybe = *p == '?';
+      if (maybe) p++;
+      if (m >= 1 && m <= 12 && d >= 1 && d <= 31 && y >= 2020 && y <= 2100) {
+        bin.dates.push_back({calendar::daysFromCivil(y, m, d), maybe});
+      }
+    }
+    if (bin.name.empty() || bin.dates.empty() || bins.size() >= kMaxBins) continue;
+    tidy(bin.dates);
+    bins.push_back(std::move(bin));
+  }
   return bins;
 }
 
@@ -181,9 +242,7 @@ bool calendarEnds(const Bins& bins, int64_t today, int64_t& last) {
   return last > 0 && last <= today + kEndHintDays;
 }
 
-calendar::FetchError readCalendar(Source& api, const std::string& url,
-                                  const std::vector<std::string>& exclude, int64_t today,
-                                  Bins& bins) {
+calendar::FetchError readCalendar(Source& api, const std::string& url, int64_t today, Bins& bins) {
   const int64_t first = today - kDaysBack, last = today + kDaysAhead;
   calendar::Parser parser(calendar::deviceToUtc(first * calendar::kSecondsPerDay),
                           calendar::deviceToUtc((last + 1) * calendar::kSecondsPerDay));
@@ -192,23 +251,34 @@ calendar::FetchError readCalendar(Source& api, const std::string& url,
   if (!fetched) return api.lastError();
   parser.finish();
   if (!parser.valid()) return calendar::FetchError::kNetwork;  // cut off
-  bins = binsFrom(calendar::expandEvents(parser, first, last), exclude);
+  bins = binsFrom(calendar::expandEvents(parser, first, last, nullptr, kMaxCollections));
   return calendar::FetchError::kNone;
 }
 
-std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t today) {
+calendar::FetchError readFile(const std::string& text, int64_t today, Bins& bins) {
+  class File : public Source {
+   public:
+    explicit File(const std::string& text) : text_(text) {}
+    bool fetchCalendar(const std::string&, calendar::Parser& parser) override {
+      parser.feed(text_);
+      return true;
+    }
+
+   private:
+    const std::string& text_;
+  } file(text);
+  // Incomplete is as wrong as no calendar: trying again does not help.
+  return readCalendar(file, "", today, bins) == calendar::FetchError::kNone
+             ? calendar::FetchError::kNone
+             : calendar::FetchError::kAddress;
+}
+
+std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t today, bool file) {
   JsonDocument doc;
   doc["ok"] = error == calendar::FetchError::kNone;
   if (error != calendar::FetchError::kNone) {
     doc["error"] = error == calendar::FetchError::kAddress ? "address" : "network";
   } else {
-    const auto iso = [](int64_t day) {
-      int y = 0, m = 0, d = 0;
-      calendar::civilFromDays(day, y, m, d);
-      char text[16];
-      std::snprintf(text, sizeof(text), "%04d-%02d-%02d", y, m, d);
-      return std::string(text);
-    };
     int64_t last = 0;
     JsonArray list = doc["bins"].to<JsonArray>();
     for (const Bin& bin : bins) {
@@ -216,17 +286,57 @@ std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t toda
       if (next.empty()) continue;
       JsonObject item = list.add<JsonObject>();
       item["name"] = bin.name;
-      item["next"] = iso(next[0].day);
+      item["next"] = dayText(next[0].day, "%04d-%02d-%02d");
       last = std::max(last, bin.dates.back().day);
     }
-    if (last > 0) doc["last"] = iso(last);
+    if (last > 0) doc["last"] = dayText(last, "%04d-%02d-%02d");
+    if (file) writeBins(doc["dates"].to<JsonArray>(), bins);
   }
   std::string out;
   serializeJson(doc, out);
   return out;
 }
 
-GarbageSource::GarbageSource(Source& api, Config config) : api_(api), config_(std::move(config)) {}
+GarbageSource::GarbageSource(Source& api, Config config) : api_(api), config_(std::move(config)) {
+  if (hasAddress()) {
+    restore();
+  } else if (!api_.kept().empty()) {
+    api_.keep("");  // the links are gone
+  }
+}
+
+void GarbageSource::restore() {
+  JsonDocument doc;
+  if (deserializeJson(doc, api_.kept())) return;
+  for (JsonObjectConst entry : doc.as<JsonArrayConst>()) {
+    for (size_t i = 0; i < kMaxCalendars; i++) {
+      if (config_.urls[i].empty() || addressKey(config_.urls[i]) != (entry["url"] | 0u)) continue;
+      loaded_[i].bins = readBins(entry["bins"].as<JsonArrayConst>());
+      loaded_[i].day = entry["day"] | int64_t{0};
+    }
+  }
+}
+
+void GarbageSource::keep() {
+  JsonDocument doc;
+  for (size_t i = 0; i < kMaxCalendars; i++) {
+    if (loaded_[i].day == 0) continue;
+    JsonObject entry = doc.add<JsonObject>();
+    entry["url"] = addressKey(config_.urls[i]);
+    entry["day"] = loaded_[i].day;
+    writeBins(entry["bins"].to<JsonArray>(), loaded_[i].bins);
+  }
+  std::string text;
+  serializeJson(doc, text);
+  api_.keep(text);
+}
+
+bool GarbageSource::isSetUp() const { return hasCalendar() || !config_.own.empty(); }
+
+bool GarbageSource::hasCalendar() const {
+  return hasAddress() || std::any_of(config_.files.begin(), config_.files.end(),
+                                     [](const Bins& bins) { return !bins.empty(); });
+}
 
 bool GarbageSource::hasAddress() const {
   return std::any_of(config_.urls.begin(), config_.urls.end(),
@@ -258,28 +368,33 @@ bool GarbageSource::fetch(int64_t wall_s) {
   if (!core::isValidUnixTime(wall_s)) return false;
   const int64_t today = calendar::localDay(wall_s);
   // Taken over at the end: checkpoints draw the old data meanwhile.
-  std::array<Loaded, kMaxUrls> loaded = loaded_;
-  bool any = false, unreachable = false;
-  for (size_t i = 0; i < kMaxUrls; i++) {
+  std::array<Loaded, kMaxCalendars> loaded = loaded_;
+  bool any = false, again = false, renewed = false;
+  for (size_t i = 0; i < kMaxCalendars; i++) {
     // Without an address the source is not asked on the device; the tests ask
     // the stand-in once.
     if (config_.urls[i].empty() && (i > 0 || hasAddress())) continue;
-    const calendar::FetchError error =
-        readCalendar(api_, config_.urls[i], config_.exclude, today, loaded[i].bins);
-    // With data from before, a refusal may pass: nothing is said for now.
-    const bool refused = error == calendar::FetchError::kAddress;
-    loaded[i].rejected = refused && loaded[i].bins.empty();
-    any = any || error == calendar::FetchError::kNone;
-    unreachable = unreachable || (error != calendar::FetchError::kNone && !refused);
+    Loaded& l = loaded[i];
+    const calendar::FetchError error = readCalendar(api_, config_.urls[i], today, l.bins);
+    l.refused = error == calendar::FetchError::kAddress;
+    if (error == calendar::FetchError::kNone) {
+      any = true;
+      renewed = renewed || l.day != today;
+      l.day = today;
+    } else if (!l.refused || isLacking(l, today)) {
+      again = true;
+    }
   }
   loaded_ = std::move(loaded);
-  return any && !unreachable;
+  if (renewed) keep();  // at most once a day
+  return any && !again;
 }
 
 Bins GarbageSource::bins() const {
   Bins all;
-  for (const Loaded& l : loaded_) {
-    for (const Bin& bin : l.bins) {
+  const auto add = [&](const Bins& bins) {
+    for (const Bin& bin : bins) {
+      if (calendar::excluded(config_.exclude, bin.name)) continue;
       if (Bin* known = find(all, bin.name)) {
         known->dates.insert(known->dates.end(), bin.dates.begin(), bin.dates.end());
         tidy(known->dates);
@@ -287,16 +402,35 @@ Bins GarbageSource::bins() const {
         all.push_back(bin);
       }
     }
-  }
+  };
+  for (const Loaded& l : loaded_) add(l.bins);
+  for (const Bins& file : config_.files) add(file);
   all.insert(all.end(), config_.own.begin(), config_.own.end());
   return all;
 }
 
-int GarbageSource::rejected() const {
-  for (size_t i = 0; i < kMaxUrls; i++) {
-    if (loaded_[i].rejected) return static_cast<int>(i) + 1;
+int GarbageSource::rejected(int64_t today) const {
+  for (size_t i = 0; i < kMaxCalendars; i++) {
+    const Loaded& l = loaded_[i];
+    if (l.refused && isLacking(l, today)) return static_cast<int>(i) + 1;
   }
   return 0;
+}
+
+bool GarbageSource::missing(int64_t today) const {
+  for (size_t i = 0; i < kMaxCalendars; i++) {
+    if (config_.urls[i].empty()) continue;
+    if (isLacking(loaded_[i], today)) return true;
+  }
+  return false;
+}
+
+bool GarbageSource::isOld(const Loaded& l, int64_t today) const {
+  if (today - l.day <= kOldDays) return false;
+  // Without coming dates nothing on the screen can be wrong, e.g. the link of
+  // last year that is gone.
+  return std::any_of(l.bins.begin(), l.bins.end(),
+                     [&](const Bin& bin) { return bin.dates.back().day >= today; });
 }
 
 std::unique_ptr<DataSource> createSource(JsonObjectConst section, Source* api,

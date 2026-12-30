@@ -196,14 +196,10 @@ void test_freshness_without_data() {
 
 void test_freshness_with_a_longer_grace_period() {
   Freshness f;
-  f.setGrace(3600000, 7200000);
+  f.setGrace(3600000);
   f.failure(0);
   TEST_ASSERT_TRUE(f.state(3599999) == DataState::kWaiting);
   TEST_ASSERT_TRUE(f.state(3600000) == DataState::kNoData);
-  f.success(4000000, kWall);
-  f.failure(5000000);
-  TEST_ASSERT_TRUE(f.state(5000000 + 7199999) == DataState::kFresh);
-  TEST_ASSERT_TRUE(f.state(5000000 + 7200000) == DataState::kStale);
 }
 
 // --- Refresh planning -----------------------------------------------------------

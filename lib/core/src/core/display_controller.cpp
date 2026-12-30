@@ -51,7 +51,7 @@ void DisplayController::addContent(Content& content) {
   if (!content.isSetUp()) {
     e.freshness.setNotSetUp(true);
   } else if (content.fetches()) {
-    e.freshness.setGrace(content.graceMs(false), content.graceMs(true));
+    e.freshness.setGrace(content.graceMs());
     Schedule schedule = content.schedule();
     if (schedule.spread_s > 0 && schedule.offset_s >= 0) {
       schedule.offset_s += static_cast<int32_t>(clock_.randomNumber() % (schedule.spread_s + 1));

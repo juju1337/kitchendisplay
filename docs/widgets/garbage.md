@@ -6,9 +6,9 @@ dates after them. Widget ID `garbage`; on the settings page it is called
 **Müllabfuhr** / **Garbage collection**. It fits into every column (from
 step S).
 
-The dates come from the collection calendar of your operator, if it has an
-iCal address (tested with the AWM Munich), from bins you enter by hand, or
-from both.
+The dates come from the collection calendar of your operator (an iCal
+address, tested with the AWM Munich, or a downloaded file), from bins you
+enter by hand, or from both.
 
 <p align="center"><img alt="The column in its three widths: today, tomorrow and coming up" src="../../test/fixtures/ui/garbage_today_tomorrow.png" width="700"></p>
 
@@ -25,11 +25,14 @@ On the [settings page](../settings-page.md), page **Müllabfuhr** /
    click, "Copy link address"). Paste it and press **Kalender prüfen** /
    **Check calendar**: the display reads the calendar, also before saving,
    and lists the bins it found with their next date.
-2. **Second link** (optional): many operators publish one file per year.
-   Enter the one of the next year here as soon as it is there; both are
-   shown together.
-3. **Own bins:** for a bin without such an address, e.g. the yellow bin in
-   Munich. Choose the type, a name, the date of the next collection and how
+   If your operator only offers a file for download, press **Statt Link:
+   Datei wählen …** / **Instead of a link: choose file …** and choose the
+   `.ics` file. The display reads it at once and lists its
+   bins; **Speichern** / **Save** keeps them. A file does not update itself.
+2. **Second calendar** (optional), again a link or a file: many operators
+   publish one file per year. Enter the one of the next year here as soon as
+   it is there; both are shown together.
+3. **Own bins:** for a bin without a calendar. Choose the type, a name, the date of the next collection and how
    often it comes (every 1 to 8 weeks). The date stays valid: the display
    counts on from it. It does not know about collections moved by holidays.
 4. Put **Müllabfuhr** / **Garbage collection** into a column (page **Widgets
@@ -49,12 +52,10 @@ keeps it secret.
   after them.
 - If there are more bins than fit, those emptied last are left out and "+ 2
   weitere" / "+ 2 more" stands beside the title.
-- An uncertain date is marked "ca." or "vorauss." / "about" or "probably".
-  The AWM publishes the days around Christmas and New Year as "Achtung: …":
-  the bin may be emptied before or after that day.
-- With `lines` dotted lines separate the sections, like in the calendar:
+- Dotted lines separate the sections, like in the calendar; `lines` turns
+  them off.
 
-<p align="center"><img alt="Dotted lines between the sections, and the notice that the calendar ends" src="../../test/fixtures/ui/garbage_calendar_ends.png" width="700"></p>
+<p align="center"><img alt="The notice that the calendar ends" src="../../test/fixtures/ui/garbage_calendar_ends.png" width="700"></p>
 
 **Names and symbols.** There is no standard for the names in these
 calendars. The column shows the title of the event up to the first comma
@@ -68,10 +69,13 @@ other name gets a general symbol. An event for several bins at once
 **Notices** below the title:
 
 - "Kalender endet am 30.12." / "Calendar ends on 30 Dec": the known dates of
-  the calendars end within 14 days. Enter the link of the next
-  year.
+  the calendars end within 14 days. Enter the calendar of the next year.
 - "Kalender 2 prüfen" / "Check calendar 2": there is no calendar at this
-  address (any more). Correct or remove the link.
+  address, or it has been gone for more than 14 days. Correct the link or
+  choose a file.
+- "Feiertage: evtl. verschoben" / "Holidays: may be moved": a date of the
+  next 7 days is uncertain. The AWM publishes the days around Christmas and
+  New Year as "Achtung: …": the bin may be emptied before or after that day.
 - "Kalender nicht erreichbar" / "Calendar not reachable": see below.
 
 ## The sentence
@@ -85,9 +89,14 @@ the settings page turns this off.
 
 The calendars are read after every start and then once a week, at a time
 chosen at random. If that fails, the display tries again after 1, 2, 4 …
-minutes and then every hour. The dates stay on the screen meanwhile; only after 7 days the
-column says that the calendar cannot be reached (after one hour if no date
-has been read since the start). Own bins are always shown.
+minutes and then every hour.
+
+The dates are kept on the display, so they are there again after a power
+cut and stay if a link stops working. Only when they are more than 14 days
+old the column says that the calendar cannot be reached (after one hour if
+it was never read). Kept are only the bins and their dates, neither the link nor
+the street; resetting the settings deletes them. For files and own
+bins the display needs Wi-Fi only for the time.
 
 ## Settings
 
@@ -101,16 +110,17 @@ written by hand.
   "bins": [
     {"name": "Gelbe Tonne", "kind": "packaging", "date": "2027-01-14", "weeks": 2}
   ],
-  "lines": true
+  "lines": false
 }
 ```
 
 | Key | Values | Default | Meaning |
 |---|---|---|---|
 | `url`, `url2` | address | – | The collection calendars (`https://` or `webcal://`), at most 1024 bytes each. |
+| `file`, `file2` | object | – | Instead of `url` or `url2` the dates of a chosen file: `name` (of the file) and `bins`, a list of `name` and `dates` (`"20270113 20270127"`, a `?` after an uncertain date). Written by the settings page. |
 | `bins` | list | `[]` | Bins entered by hand, at most 6: `name` (at most 32 bytes), `kind` (`general`, `organic`, `paper`, `packaging`, `glass`, `garden`, `other`: the symbol; default `other`), `date` (one day on which it is emptied) and `weeks` (1 to 8, default 1). |
 | `exclude` | list of words | `[]` | Bins of the calendars whose name contains one of the words are left out. Upper and lower case do not matter, part of the name is enough. At most 10 words of at most 32 bytes. |
-| `lines` | `true`, `false` | `false` | Dotted lines between the sections. |
+| `lines` | `true`, `false` | `true` | Dotted lines between the sections. |
 | `band` | `true`, `false` | `true` | Name the bins in the sentence of the band. |
 
 ## Origin

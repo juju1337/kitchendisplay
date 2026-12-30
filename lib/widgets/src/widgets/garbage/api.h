@@ -12,6 +12,8 @@ class ApiSource : public Source {
  public:
   bool fetchCalendar(const std::string& url, calendar::Parser& parser) override;
   calendar::FetchError lastError() const override { return error_; }
+  void keep(const std::string& text) override;
+  std::string kept() override;
 
  private:
   calendar::FetchError error_ = calendar::FetchError::kNone;

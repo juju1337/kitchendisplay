@@ -19,7 +19,7 @@ void Freshness::failure(int64_t now_ms) {
 
 DataState Freshness::state(int64_t now_ms) const {
   if (not_set_up_) return DataState::kNotSetUp;
-  const bool beyond_grace = failing_ && now_ms - failing_since_ms_ >= grace_ms_[has_data_ ? 1 : 0];
+  const bool beyond_grace = failing_ && now_ms - failing_since_ms_ >= grace_ms_;
   if (!has_data_) return beyond_grace ? DataState::kNoData : DataState::kWaiting;
   return beyond_grace ? DataState::kStale : DataState::kFresh;
 }

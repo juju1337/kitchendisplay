@@ -104,8 +104,8 @@ turns its part of the band sentence on or off (on by default, the calendar off).
   [the calendar](widgets/calendar.md#the-calendar-address)), and the settings
   of the column under **Anzeige** / **Display**, **Filter** and **Abruf** /
   **Updates**.
-- **Müllabfuhr / Garbage collection:** the links of the collection
-  calendars with **Kalender prüfen** / **Check calendar** (lists the bins
+- **Müllabfuhr / Garbage collection:** the collection calendars, each a
+  link or an uploaded `.ics` file, with **Kalender prüfen** / **Check calendar** (lists the bins
   found, also before saving), bins entered by hand, dotted lines and a
   filter; see [garbage collection](widgets/garbage.md#setting-it-up).
 - **Route:** four parts. **Schlüssel** /

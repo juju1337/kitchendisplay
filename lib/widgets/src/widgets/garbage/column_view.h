@@ -34,6 +34,7 @@ class GarbageColumnView : public View {
   // Bins entered by hand are shown while no calendar could be read.
   bool handlesStates() const override { return true; }
   std::string title(ui::Language language) const override;
+  void drawTitle(ui::Canvas& canvas, ui::Language language) override;
   void draw(ui::Canvas& canvas, const DrawContext& context) override;
 
  private:

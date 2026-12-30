@@ -553,9 +553,11 @@ void test_reset_and_stored_configuration() {
   // TomTom key, ...).
   MemorySecrets secrets;
   for (const core::SecretSpec& s : widgets::widgetSecrets()) secrets.values[s.name] = "abc123";
+  store.files[core::kKeptDatesPath] = "[1]";
   const core::SettingsSaveResult r = core::resetSettings(store, widgets::widgetSecrets(), secrets);
   TEST_ASSERT_TRUE(r.restart);
   TEST_ASSERT_EQUAL_STRING("{}\n", store.files["/config.json"].c_str());
+  TEST_ASSERT_EQUAL_STRING("", store.files[core::kKeptDatesPath].c_str());
   TEST_ASSERT_EQUAL_size_t(0, secrets.values.size());
 }
 

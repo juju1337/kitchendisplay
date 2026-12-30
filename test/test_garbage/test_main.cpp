@@ -59,6 +59,13 @@ class Files : public Source {
     return true;
   }
   cal::FetchError lastError() const override { return error; }
+  std::string saved;
+  int writes = 0;
+  void keep(const std::string& text) override {
+    saved = text;
+    writes++;
+  }
+  std::string kept() override { return saved; }
 };
 
 Bin yellow() {
@@ -113,7 +120,7 @@ void test_a_moved_collection_replaces_the_regular_day() {
   api.files = {{"b", year2027()}};
   Bins bins;
   const int64_t today = cal::daysFromCivil(2027, 3, 17);
-  TEST_ASSERT_TRUE(readCalendar(api, "b", {}, today, bins) == cal::FetchError::kNone);
+  TEST_ASSERT_TRUE(readCalendar(api, "b", today, bins) == cal::FetchError::kNone);
   TEST_ASSERT_EQUAL_STRING("22.3. 30.3.", dates(bins, "Restmülltonne", today, 2).c_str());
 }
 
@@ -134,10 +141,10 @@ void test_one_calendar_failing_keeps_the_others() {
   GarbageSource s(api, c);
   TEST_ASSERT_FALSE(s.fetch(kDec30));  // tried again
   TEST_ASSERT_EQUAL_size_t(4, s.bins().size());
-  TEST_ASSERT_EQUAL_INT(0, s.rejected());
+  TEST_ASSERT_EQUAL_INT(0, s.rejected(cal::localDay(kDec30)));
   api.error = cal::FetchError::kAddress;
-  TEST_ASSERT_TRUE(s.fetch(kDec30));  // only the user can correct it
-  TEST_ASSERT_EQUAL_INT(2, s.rejected());
+  TEST_ASSERT_FALSE(s.fetch(kDec30));  // may pass, tried again
+  TEST_ASSERT_EQUAL_INT(2, s.rejected(cal::localDay(kDec30)));
   TEST_ASSERT_EQUAL_size_t(4, s.bins().size());
 }
 
@@ -157,8 +164,7 @@ void test_kinds_of_bins() {
       file(event("Leerung Gelbe Tonne", "20270104") + event("Abfuhr: Restmüll", "20270104")));
   parser.finish();
   const Bins bins = binsFrom(
-      cal::expandEvents(parser, cal::daysFromCivil(2027, 1, 1), cal::daysFromCivil(2027, 1, 31)),
-      {});
+      cal::expandEvents(parser, cal::daysFromCivil(2027, 1, 1), cal::daysFromCivil(2027, 1, 31)));
   TEST_ASSERT_EQUAL_size_t(2, bins.size());
   TEST_ASSERT_TRUE(bins[0].name == "Gelbe Tonne" || bins[1].name == "Gelbe Tonne");
   TEST_ASSERT_TRUE(bins[0].name == "Restmüll" || bins[1].name == "Restmüll");
@@ -193,6 +199,8 @@ void test_configuration() {
   const Config c = parseConfig(doc.as<JsonObjectConst>(), issues);
   TEST_ASSERT_EQUAL_STRING("https://example.invalid/a.ics", c.urls[0].c_str());
   TEST_ASSERT_EQUAL_size_t(1, c.own.size());
+  TEST_ASSERT_TRUE(c.lines);
+  TEST_ASSERT_TRUE(parseConfig(JsonObjectConst(), issues).lines);
   TEST_ASSERT_EQUAL_INT(2, c.own[0].weeks);
   TEST_ASSERT_EQUAL_size_t(2, issues.size());
 }
@@ -203,7 +211,7 @@ void test_the_end_of_a_calendar_is_announced() {
   Bins bins;
   int64_t last = 0;
   int64_t today = cal::daysFromCivil(2026, 12, 1);
-  readCalendar(api, "a", {}, today, bins);
+  readCalendar(api, "a", today, bins);
   TEST_ASSERT_FALSE(calendarEnds(bins, today, last));
   today = cal::daysFromCivil(2026, 12, 21);
   TEST_ASSERT_TRUE(calendarEnds(bins, today, last));
@@ -223,16 +231,91 @@ void test_check_answer() {
   api.files = {{"b", year2027()}};
   Bins bins;
   const int64_t today = cal::localDay(kDec30);
-  const cal::FetchError ok = readCalendar(api, "b", {}, today, bins);
+  const cal::FetchError ok = readCalendar(api, "b", today, bins);
   JsonDocument doc;
-  deserializeJson(doc, checkJson(ok, bins, today));
+  deserializeJson(doc, checkJson(ok, bins, today, false));
   TEST_ASSERT_TRUE(doc["ok"].as<bool>());
   TEST_ASSERT_EQUAL_size_t(3, doc["bins"].size());
   TEST_ASSERT_EQUAL_STRING("Restmülltonne", doc["bins"][0]["name"]);
   TEST_ASSERT_EQUAL_STRING("2027-01-05", doc["bins"][0]["next"]);
   TEST_ASSERT_EQUAL_STRING("2027-12-29", doc["last"]);
   TEST_ASSERT_EQUAL_STRING(R"({"ok":false,"error":"address"})",
-                           checkJson(cal::FetchError::kAddress, {}, today).c_str());
+                           checkJson(cal::FetchError::kAddress, {}, today, false).c_str());
+}
+
+void test_dates_of_the_links_survive_a_restart() {
+  Files api;
+  api.files = {{"a", year2026()}, {"b", year2027()}};
+  Config c;
+  c.urls = {"a", "b"};
+  c.exclude = {"BIO"};
+  const int64_t today = cal::localDay(kDec30);
+  {
+    GarbageSource s(api, c);
+    TEST_ASSERT_TRUE(s.fetch(kDec30));
+    TEST_ASSERT_TRUE(s.fetch(kDec30 + 3600));
+    TEST_ASSERT_EQUAL_INT(1, api.writes);  // once a day is enough
+  }
+  api.files.clear();
+  GarbageSource s(api, c);
+  TEST_ASSERT_EQUAL_size_t(2, s.bins().size());
+  TEST_ASSERT_EQUAL_STRING("30.12.? 13.1.", dates(s.bins(), "Papiertonne", today, 2).c_str());
+  TEST_ASSERT_FALSE(s.fetch(kDec30));
+  TEST_ASSERT_FALSE(s.missing(today + 14));
+  TEST_ASSERT_TRUE(s.missing(today + 15));
+  // The link is gone for good: said once the dates are old, and only for the
+  // calendar that still has some.
+  api.error = cal::FetchError::kAddress;
+  TEST_ASSERT_FALSE(s.fetch(kDec30));
+  TEST_ASSERT_EQUAL_INT(0, s.rejected(today + 14));
+  TEST_ASSERT_EQUAL_INT(2, s.rejected(today + 15));
+  // Another address does not get these dates; no address is kept.
+  c.urls = {"c", ""};
+  TEST_ASSERT_EQUAL_size_t(0, GarbageSource(api, c).bins().size());
+  TEST_ASSERT_TRUE(api.saved.find("\"a\"") == std::string::npos);
+  c.urls = {"", ""};
+  const GarbageSource without_links(api, c);
+  TEST_ASSERT_EQUAL_STRING("", api.saved.c_str());
+}
+
+void test_an_uploaded_file_takes_the_place_of_a_link() {
+  const int64_t today = cal::localDay(kDec30);
+  Bins bins;
+  TEST_ASSERT_TRUE(readFile("no calendar", today, bins) == cal::FetchError::kAddress);
+  const std::string cut = year2027();
+  TEST_ASSERT_TRUE(readFile(cut.substr(0, cut.size() / 2), today, bins) ==
+                   cal::FetchError::kAddress);
+  TEST_ASSERT_TRUE(readFile(year2027(), today, bins) == cal::FetchError::kNone);
+  // Every collection of a year with many bins.
+  std::string many;
+  for (const char* name : {"A", "B", "C", "D", "E", "F"}) {
+    many += event(name, "20270104", "RRULE:FREQ=WEEKLY;UNTIL=20271231\r\n");
+  }
+  Bins all;
+  TEST_ASSERT_TRUE(readFile(file(many), today, all) == cal::FetchError::kNone);
+  TEST_ASSERT_EQUAL_size_t(6, all.size());
+  for (const Bin& bin : all) TEST_ASSERT_EQUAL_size_t(52, bin.dates.size());
+  JsonDocument answer, section;
+  deserializeJson(answer, checkJson(cal::FetchError::kNone, bins, today, true));
+  section["url"] = "https://example.invalid/a.ics";
+  section["file"]["name"] = "2027.ics";
+  section["file"]["bins"] = answer["dates"];
+  core::ConfigIssues issues;
+  Config c = parseConfig(section.as<JsonObjectConst>(), issues);
+  TEST_ASSERT_EQUAL_size_t(0, issues.size());
+  TEST_ASSERT_EQUAL_STRING("", c.urls[0].c_str());
+  Files api;
+  GarbageSource s(api, c);
+  TEST_ASSERT_TRUE(s.isSetUp());
+  TEST_ASSERT_FALSE(s.fetches());
+  TEST_ASSERT_EQUAL_size_t(3, s.bins().size());
+  TEST_ASSERT_EQUAL_STRING("5.1.? 12.1.", dates(s.bins(), "Restmülltonne", today, 2).c_str());
+  // Written by hand: what is no date is left out, an empty file reported.
+  deserializeJson(section, R"({"file": {"bins": [{"name": "Bio", "dates": "20270113 20271399 x"}]},
+                               "file2": {"bins": []}})");
+  c = parseConfig(section.as<JsonObjectConst>(), issues);
+  TEST_ASSERT_EQUAL_size_t(1, c.files[0][0].dates.size());
+  TEST_ASSERT_EQUAL_size_t(1, issues.size());
 }
 
 // --- Pictures ------------------------------------------------------------------
@@ -271,25 +354,35 @@ void test_pictures() {
     columns(s, at(2027, 1, 19, 7), core::DataState::kFresh, "garbage_today_tomorrow");
     // Nothing today or tomorrow: one section, filled with later dates.
     columns(s, at(2027, 1, 8, 11), core::DataState::kFresh, "garbage_later");
-    columns(s, at(2027, 1, 4, 11), core::DataState::kStale, "garbage_unreachable_en",
+    columns(s, at(2027, 1, 14, 11), core::DataState::kStale, "garbage_unreachable_en",
             ui::Language::kEnglish);
   }
   {
-    Config lines = c;
-    lines.lines = true;
+    Files offline;  // nothing was ever read
+    Config plain = c;
+    plain.lines = false;
+    GarbageSource s(offline, plain);
+    columns(s, at(2027, 1, 19, 7), core::DataState::kNoData, "garbage_no_lines");
+  }
+  {
+    GarbageSource s(api, c);
+    s.fetch(kDec30);
+    columns(s, at(2026, 12, 30, 11), core::DataState::kFresh, "garbage_holidays");
+  }
+  {
+    Config many = c;
     // More bins than fit, all symbols.
-    lines.own.push_back({"Glastonne", Kind::kGlass, {{cal::daysFromCivil(2027, 1, 21), false}}, 4});
-    lines.own.push_back(
+    many.own.push_back({"Glastonne", Kind::kGlass, {{cal::daysFromCivil(2027, 1, 21), false}}, 4});
+    many.own.push_back(
         {"Grünschnitt", Kind::kGarden, {{cal::daysFromCivil(2027, 1, 22), false}}, 4});
-    lines.own.push_back({"Sperrmüll", Kind::kOther, {{cal::daysFromCivil(2027, 1, 25), false}}, 8});
-    GarbageSource s(api, lines);
+    many.own.push_back({"Sperrmüll", Kind::kOther, {{cal::daysFromCivil(2027, 1, 25), false}}, 8});
+    GarbageSource s(api, many);
     s.fetch(kDec30);
     columns(s, at(2027, 1, 19, 7), core::DataState::kFresh, "garbage_lines_many");
   }
   {
     Config old = c;
     old.urls = {"a", ""};
-    old.lines = true;
     GarbageSource s(api, old);
     s.fetch(at(2026, 12, 21, 11));
     columns(s, at(2026, 12, 21, 11), core::DataState::kFresh, "garbage_calendar_ends");
@@ -307,6 +400,8 @@ int main() {
   RUN_TEST(test_configuration);
   RUN_TEST(test_the_end_of_a_calendar_is_announced);
   RUN_TEST(test_check_answer);
+  RUN_TEST(test_dates_of_the_links_survive_a_restart);
+  RUN_TEST(test_an_uploaded_file_takes_the_place_of_a_link);
   RUN_TEST(test_pictures);
   return UNITY_END();
 }

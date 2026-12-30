@@ -1,9 +1,9 @@
 #pragma once
 
 // The garbage collection widget: when which bin is emptied next. The dates
-// come from up to two collection calendars (iCal addresses, e.g. of the AWM
-// Munich: one file per year) and from bins entered by hand (a date and every
-// how many weeks). Based on the widget by juju1337
+// come from up to two collection calendars (e.g. of the AWM Munich: one file
+// per year), each an iCal address or a file uploaded on the settings page,
+// and from bins entered by hand (a date and every how many weeks). Based on the widget by juju1337
 // (https://github.com/juju1337/kitchendisplay).
 //
 // Rank in the band's sentence: 35 (after the traffic jam, before the event).
@@ -26,7 +26,7 @@
 namespace widgets::garbage {
 
 // Limits.
-inline constexpr size_t kMaxUrls = 2;
+inline constexpr size_t kMaxCalendars = 2;
 inline constexpr size_t kMaxUrlBytes = 1024;
 inline constexpr size_t kMaxOwnBins = 6;
 inline constexpr size_t kMaxNameBytes = 32;
@@ -36,6 +36,11 @@ inline constexpr size_t kMaxBins = 12;  // of one calendar
 // bin is emptied (see calendarEnds()).
 inline constexpr int kDaysAhead = 400;
 inline constexpr int kDaysBack = 60;
+// Collections read from one calendar.
+inline constexpr size_t kMaxCollections = 600;
+// Dates of a link older than this are doubtful: the weekly update has failed
+// for a week.
+inline constexpr int kOldDays = 14;
 // The hint that a calendar ends comes this many days before.
 inline constexpr int kEndHintDays = 14;
 // Until this hour the sentence of the band speaks of today's collection.
@@ -64,10 +69,11 @@ using Bins = std::vector<Bin>;
 
 // The section "widgets.garbage" of the configuration.
 struct Config {
-  std::array<std::string, kMaxUrls> urls;  // url, url2; "" = none
-  std::vector<std::string> exclude;        // upper case words
+  std::array<std::string, kMaxCalendars> urls;  // url, url2; "" = none
+  std::array<Bins, kMaxCalendars> files;        // file, file2: instead of the address
+  std::vector<std::string> exclude;             // upper case words
   Bins own;
-  bool lines = false;  // dotted lines between the sections
+  bool lines = true;  // dotted lines between the sections
 };
 
 Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues);
@@ -75,7 +81,13 @@ Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues);
 // Bins of the events of a calendar. The name is the title up to the first
 // comma ("Restmülltonne, Musterstr. 1" becomes "Restmülltonne") without a
 // leading "Leerung", "Abfuhr" or "Abholung".
-Bins binsFrom(const calendar::Occurrences& occurrences, const std::vector<std::string>& exclude);
+Bins binsFrom(const calendar::Occurrences& occurrences);
+
+// Bins as text: [{"name": "Biotonne", "dates": "20270113 20270127?"}], "?" for
+// an uncertain date. For uploaded files (in the configuration) and the dates
+// kept from the links.
+void writeBins(JsonArray target, const Bins& bins);
+Bins readBins(JsonArrayConst list);
 
 // Up to count dates of the bin from today on.
 std::vector<Date> upcoming(const Bin& bin, int64_t today, size_t count);
@@ -94,15 +106,19 @@ class Source {
   // if the request failed.
   virtual bool fetchCalendar(const std::string& url, calendar::Parser& parser) = 0;
   virtual calendar::FetchError lastError() const { return calendar::FetchError::kNetwork; }
+  // The dates of the links over a restart.
+  virtual void keep(const std::string&) {}
+  virtual std::string kept() { return ""; }
 };
 
 // Reads the calendar at url; bins only changes if it worked.
-calendar::FetchError readCalendar(Source& api, const std::string& url,
-                                  const std::vector<std::string>& exclude, int64_t today,
-                                  Bins& bins);
+calendar::FetchError readCalendar(Source& api, const std::string& url, int64_t today, Bins& bins);
+// The same for the text of an uploaded file.
+calendar::FetchError readFile(const std::string& text, int64_t today, Bins& bins);
 
-// Answer of "Kalender prüfen" on the settings page.
-std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t today);
+// Answer of the settings page's "Kalender prüfen" and "Datei wählen": the
+// bins with their next date and, for a file, all dates for the configuration.
+std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t today, bool file);
 
 class GarbageSource : public DataSource {
  public:
@@ -122,31 +138,40 @@ class GarbageSource : public DataSource {
     s.retry_max_s = 60 * 60;
     return s;
   }
-  bool fetches() const override { return config_.own.empty() || hasAddress(); }
-  bool isSetUp() const override { return !config_.own.empty() || hasAddress(); }
+  bool fetches() const override { return hasAddress() || !isSetUp(); }
+  bool isSetUp() const override;
   bool fetch(int64_t wall_s) override;
-  // The dates known stay right while the server cannot be reached.
-  int64_t graceMs(bool has_data) const override {
-    return has_data ? int64_t{7} * 24 * 3600 * 1000 : int64_t{3600} * 1000;
-  }
+  int64_t graceMs() const override { return int64_t{60} * 60 * 1000; }
 
   // All bins: those of the calendars (same name merged), then the own ones.
   Bins bins() const;
-  // The first calendar (1, 2) whose address is wrong, 0 if none.
-  int rejected() const;
+  // The first link (1, 2) that leads to no calendar, 0 if none. While there
+  // are dates from before only once they are old.
+  int rejected(int64_t today) const;
+  // Whether a calendar (not only own bins) is entered.
+  bool hasCalendar() const;
+  // Whether a link was never read or its dates are old.
+  bool missing(int64_t today) const;
   const Config& config() const { return config_; }
 
  private:
   static constexpr uint32_t kWeekS = 7 * 24 * 60 * 60;
   bool hasAddress() const;
 
+  // What was read from a link.
   struct Loaded {
     Bins bins;
-    bool rejected = false;
+    int64_t day = 0;  // of the last success
+    bool refused = false;
   };
+  void restore();
+  void keep();
+  bool isOld(const Loaded& l, int64_t today) const;
   Source& api_;
   Config config_;
-  std::array<Loaded, kMaxUrls> loaded_;
+  // Never read, or old dates that are still shown.
+  bool isLacking(const Loaded& l, int64_t today) const { return l.day == 0 || isOld(l, today); }
+  std::array<Loaded, kMaxCalendars> loaded_;
 };
 
 std::unique_ptr<DataSource> createSource(JsonObjectConst section, Source* api,

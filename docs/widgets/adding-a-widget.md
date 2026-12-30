@@ -76,9 +76,10 @@ redraws the minute; the widgets keep their own seconds:
 
 After a failure the core waits `retry_s`, doubling with every further
 failure up to the regular interval (or `retry_max_s`); after HTTP 429 (too many requests) it
-pauses 30 minutes. A failure is shown after 60 s; data that stays right for
-longer (e.g. the dates of a year) can override `graceMs()` and `bandPartStaysRight()`. The widget does nothing for this if it fetches over
-`core/http.h` like the others. Overlapping seconds are no error: fetches run
+pauses 30 minutes. The widget does nothing for this if it fetches over
+`core/http.h` like the others. A failure is shown after 60 s; a widget whose
+data stays right for longer (e.g. the dates of a year) can override
+`graceMs()` and `bandPartStaysRight()`. Overlapping seconds are no error: fetches run
 one after the other (the shortest interval first), the later one only waits.
 
 ### While it fetches

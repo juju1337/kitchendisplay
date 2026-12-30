@@ -14,5 +14,6 @@ extern const ui::Icon kRecyclingIcon;  // Gelbe Tonne
 extern const ui::Icon kGlassIcon;      // Glas
 extern const ui::Icon kLeafIcon;       // Grünschnitt
 extern const ui::Icon kOtherIcon;      // Sonstiges, and every name that is not known
+extern const ui::Icon kTitleIcon;      // beside the title, 16 x 16 px
 
 }  // namespace widgets::garbage

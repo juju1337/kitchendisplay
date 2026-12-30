@@ -43,17 +43,25 @@
             "max": 1024
           },
           {
+            "type": "part",
+            "name": "file"
+          },
+          {
             "type": "text",
             "key": "url2",
             "label": {
-              "de": "Zweiter Link (z. B. nächstes Jahr)",
-              "en": "Second link (e.g. next year)"
+              "de": "Zweiter Kalender-Link (z. B. nächstes Jahr)",
+              "en": "Second calendar link (e.g. next year)"
             },
             "max": 1024,
             "hint": {
               "de": "Freiwillig. Beide Kalender werden zusammen angezeigt. Bitte keine private Google-Adresse eintragen: Diese Felder sind lesbar und stehen in der Sicherung.",
               "en": "Optional. Both calendars are shown together. Please do not enter a private Google address: these fields can be read and are part of the backup."
             }
+          },
+          {
+            "type": "part",
+            "name": "file2"
           },
           {
             "type": "part",
@@ -86,7 +94,7 @@
               "de": "Gepunktete Linien zwischen den Abschnitten",
               "en": "Dotted lines between the sections"
             },
-            "default": false
+            "default": true
           }
         ]
       },
@@ -134,8 +142,8 @@
     },
     "texts": {
       "guide": {
-        "de": "Suche den Abfuhrkalender deines Entsorgers, kopiere dort die Adresse des iCal- bzw. ICS-Kalenders und füge sie hier ein. Beispiel München: AWM-Abfuhrkalender öffnen, Straße und Hausnummer eingeben, dann den Link zur ICS-Datei kopieren (Rechtsklick → „Adresse des Links kopieren“).",
-        "en": "Look for the collection calendar of your operator, copy the address of the iCal or ICS calendar and paste it here. Example Munich: open the AWM calendar, enter street and house number, then copy the link of the ICS file (right click → “Copy link address”)."
+        "de": "Suche den Abfuhrkalender deines Entsorgers, kopiere dort die Adresse des iCal- bzw. ICS-Kalenders und füge sie hier ein. Beispiel München: AWM-Abfuhrkalender öffnen, Straße und Hausnummer eingeben, dann den Link zur ICS-Datei kopieren (Rechtsklick → „Adresse des Links kopieren“). Bietet dein Entsorger nur eine Datei zum Herunterladen an, wähle sie mit „Datei wählen“ aus.",
+        "en": "Look for the collection calendar of your operator, copy the address of the iCal or ICS calendar and paste it here. Example Munich: open the AWM calendar, enter street and house number, then copy the link of the ICS file (right click → “Copy link address”). If your operator only offers a file for download, choose it with “Choose file”."
       },
       "guideLink": {
         "de": "AWM-Abfuhrkalender öffnen",
@@ -166,8 +174,8 @@
         "en": "The server cannot be reached right now. Please check again later."
       },
       "noUrl": {
-        "de": "Trage zuerst einen Kalender-Link ein.",
-        "en": "Enter a calendar link first."
+        "de": "Trage zuerst einen Kalender-Link ein. Eine Datei wird schon beim Auswählen geprüft.",
+        "en": "Enter a calendar link first. A file is checked when you choose it."
       },
       "nth": {
         "de": "Link {n}: ",
@@ -284,6 +292,34 @@
       "tooMany": {
         "de": "Höchstens 6 eigene Tonnen.",
         "en": "At most 6 own bins."
+      },
+      "chooseFile": {
+        "de": "Statt Link: Datei wählen …",
+        "en": "Instead of a link: choose file …"
+      },
+      "fileUsed": {
+        "de": "Datei „{name}“, Termine bis {last}",
+        "en": "File “{name}”, dates until {last}"
+      },
+      "fileHint": {
+        "de": "Mit „Speichern“ bleiben die Termine auf dem Display. Eine Datei aktualisiert sich nicht von selbst.",
+        "en": "With “Save” the dates stay on the display. A file does not update itself."
+      },
+      "removeFile": {
+        "de": "Datei entfernen",
+        "en": "Remove file"
+      },
+      "err_file": {
+        "de": "Das ist keine Kalenderdatei (.ics).",
+        "en": "This is not a calendar file (.ics)."
+      },
+      "err_clock": {
+        "de": "Das Display kennt die Uhrzeit noch nicht. Bitte gleich noch einmal versuchen.",
+        "en": "The display does not know the time yet. Please try again in a moment."
+      },
+      "fileTooBig": {
+        "de": "Die Datei ist zu groß für einen Abfuhrkalender.",
+        "en": "The file is too large for a collection calendar."
       }
     }
   }

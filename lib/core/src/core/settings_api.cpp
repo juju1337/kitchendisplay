@@ -127,7 +127,9 @@ SettingsSaveResult resetSettings(ConfigStore& store, const SecretList& secrets,
       return failure(500, std::string("cannot clear the ") + s.label);
     }
   }
-  if (!writeConfig(store, "{}\n")) return failure(500, "cannot write the file");
+  if (!writeConfig(store, "{}\n") || !store.write(kKeptDatesPath, "")) {
+    return failure(500, "cannot write the file");
+  }
   SettingsSaveResult r;
   r.json = R"({"saved":true,"issues":[]})";
   r.restart = true;

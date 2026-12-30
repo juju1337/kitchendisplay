@@ -29,17 +29,15 @@ const char* label(ui::Language language, Label id) {
     case Label::kUnreachable:
       return de ? "Kalender nicht erreichbar" : "Calendar not reachable";
     case Label::kNewAddress:
-      return de ? "neuen Link eintragen" : "enter the new link";
+      return de ? "neuen Kalender eintragen" : "enter the next calendar";
+    case Label::kHolidays:
+      return de ? "Feiertage: evtl. verschoben" : "Holidays: may be moved";
     case Label::kToday:
       return de ? "Heute" : "Today";
     case Label::kTomorrow:
       return de ? "Morgen" : "Tomorrow";
     case Label::kSoon:
       return de ? "Demnächst" : "Coming up";
-    case Label::kProbably:
-      return de ? "vorauss." : "probably";
-    case Label::kAbout:
-      return de ? "ca. " : "about ";
   }
   return "";
 }

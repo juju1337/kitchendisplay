@@ -172,21 +172,34 @@ def wheelie():
     return finish_box(im, 140)
 
 
+def title():
+    """Beside the title of the column, 16 x 16 px: a bin on wheels."""
+    im, d = canvas()
+    d.polygon(P([(1, 2), (3, 0), (11, 0), (12, 2), (15, 2), (15, 4), (1, 4)]), fill=0)  # lid
+    d.polygon(P([(2, 5), (13, 5), (12, 14), (3, 14)]), fill=0)  # body
+    d.rectangle(R(3, 14, 6, 16), fill=0)  # foot
+    d.ellipse(R(8, 10, 15, 17), fill=255)  # wheel
+    d.ellipse(R(9, 11, 14, 16), fill=0)
+    d.rectangle(R(11, 13, 12, 14), fill=255)
+    return finish_box(im, 140).crop((0, 0, 16, 16))
+
+
 ICONS = [("kBinIcon", "Restmülltonne", bin_icon),
          ("kBananaIcon", "Biotonne", banana),
          ("kPaperIcon", "Papiertonne", paper),
          ("kRecyclingIcon", "Gelbe Tonne (recycling)", recycling),
          ("kGlassIcon", "Glas", glass),
          ("kLeafIcon", "Grünschnitt", leaf),
-         ("kOtherIcon", "Sonstiges, and every name that is not known", wheelie)]
+         ("kOtherIcon", "Sonstiges, and every name that is not known", wheelie),
+         ("kTitleIcon", "Beside the title", title)]
 
 
 def rows(im):
-    stride = (N + 7) // 8
+    stride = (im.width + 7) // 8
     out = []
-    for y in range(N):
+    for y in range(im.height):
         value = 0
-        for x in range(N):
+        for x in range(im.width):
             if im.getpixel((x, y)) == 0:
                 value |= 1 << (stride * 8 - 1 - x)
         out.append(value.to_bytes(stride, "big"))
@@ -205,8 +218,8 @@ def write():
             lines.append("    " + ", ".join("0x%02X" % b for b in data[i:i + 12]) + ",\n")
         lines.append("};\n\n")
     lines.append("}  // namespace\n\n")
-    for name, _, _ in ICONS:
-        lines.append("const ui::Icon %s = {%d, %d, %sBits};\n" % (name, N, N, name))
+    for name, _, fn in ICONS:
+        lines.append("const ui::Icon %s = {%d, %d, %sBits};\n" % ((name,) + fn().size + (name,)))
     lines.append("\n}  // namespace widgets::garbage\n")
     OUT.write_text("".join(lines), encoding="utf-8", newline="\n")
     print("wrote", OUT)

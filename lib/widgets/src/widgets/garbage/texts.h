@@ -16,11 +16,10 @@ enum class Label {
   kNoDates,
   kUnreachable,
   kNewAddress,
+  kHolidays,  // uncertain dates in the next days
   kToday,
   kTomorrow,
-  kSoon,      // section with all later days
-  kProbably,  // an uncertain collection of today or tomorrow
-  kAbout,     // before an uncertain date
+  kSoon,  // section with all later days
 };
 
 const char* label(ui::Language language, Label id);

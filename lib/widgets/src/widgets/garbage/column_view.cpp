@@ -24,6 +24,8 @@ constexpr int kTextX = 28;      // after the symbol (20 px)
 constexpr int kIconAbove = 17;  // top of the symbol above the baseline of the name
 constexpr int kDateGap = 8;     // between a name and its date
 constexpr int kBottom = 8;      // free below the last baseline
+// The notice about uncertain dates looks this far ahead.
+constexpr int kUncertainDays = 7;
 // Dates read per bin for the room that is left.
 constexpr size_t kDatesPerBin = 8;
 
@@ -74,16 +76,16 @@ int lastBaseline(const std::vector<Collection>& list, int64_t today, int top, co
   return y;
 }
 
-// One bin: symbol, name and note (its date) on the right.
-void drawBin(ui::Canvas& canvas, const Collection& c, const std::string& note, bool narrow,
+// One bin: symbol, name and, not for today and tomorrow, its date.
+void drawBin(ui::Canvas& canvas, const Collection& c, const std::string& date, bool narrow,
              int baseline) {
   int right = canvas.width();
-  if (!note.empty()) {
-    ui::drawText(canvas, kDateFont, right, baseline, note, ui::Color::kBlack, ui::Align::kRight);
-    right -= ui::textWidth(kDateFont, note) + kDateGap;
+  if (!date.empty()) {
+    ui::drawText(canvas, kDateFont, right, baseline, date, ui::Color::kBlack, ui::Align::kRight);
+    right -= ui::textWidth(kDateFont, date) + kDateGap;
   }
   ui::drawIcon(canvas, 0, baseline - kIconAbove, iconOf(c.kind));
-  const ui::Font& font = narrow && !note.empty() ? kNarrowNameFont : kNameFont;
+  const ui::Font& font = narrow && !date.empty() ? kNarrowNameFont : kNameFont;
   ui::drawText(canvas, font, kTextX, baseline, ui::fitTextEllipsis(font, c.name, right - kTextX));
 }
 
@@ -105,6 +107,11 @@ Upcoming upcomingOf(const Bins& bins, int64_t today) {
 
 std::string GarbageColumnView::title(ui::Language language) const { return name(language); }
 
+void GarbageColumnView::drawTitle(ui::Canvas& canvas, ui::Language language) {
+  ui::drawColumnTitle(canvas, 0, canvas.width(), ui::kColumnTitleBaseline, title(language), "",
+                      &kTitleIcon);
+}
+
 void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
   const ui::Language language = context.language;
   const core::DataState state = context.sources.front().state;
@@ -120,14 +127,19 @@ void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
 
   int64_t last = 0;
   std::string notice, action;
-  if (source_.rejected() > 0) {
-    notice = checkText(language, source_.rejected());
+  if (const int calendar = source_.rejected(today)) {
+    notice = checkText(language, calendar);
     action = label(language, Label::kNewAddress);
   } else if (clock && calendarEnds(bins, today, last)) {
     notice = endsText(language, last);
     action = label(language, Label::kNewAddress);
-  } else if (state == core::DataState::kNoData || state == core::DataState::kStale) {
+  } else if ((state == core::DataState::kNoData || state == core::DataState::kStale) &&
+             (!clock || source_.missing(today))) {
     notice = label(language, Label::kUnreachable);
+  } else if (clock && std::any_of(dates.next.begin(), dates.next.end(), [&](const Collection& c) {
+               return c.date.maybe && c.date.day < today + kUncertainDays;
+             })) {
+    notice = label(language, Label::kHolidays);
   }
   if (dates.next.empty()) {
     if (!notice.empty()) {
@@ -135,12 +147,12 @@ void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
     } else if (state == core::DataState::kWaiting || !clock) {
       drawMessage(canvas, language, ui::text(language, ui::Text::kLoading), "", false);
     } else {
-      drawMessage(canvas, language, label(language, Label::kNoDates), "", false);
+      drawMessage(canvas, language, label(language, Label::kNoDates),
+                  source_.hasCalendar() ? label(language, Label::kNewAddress) : "", false);
     }
     return;
   }
 
-  drawTitle(canvas, language);
   const int width = canvas.width();
   const int lowest = canvas.height() - kBottom;
   int top = ui::kColumnTitleBaseline;
@@ -161,11 +173,10 @@ void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
   std::vector<Collection> list = dates.next;
   const Spacing& s = lastBaseline(list, today, top, kLoose) <= lowest ? kLoose : kTight;
   while (list.size() > 1 && lastBaseline(list, today, top, s) > lowest) list.pop_back();
-  if (list.size() < dates.next.size()) {
-    ui::drawText(canvas, kDateFont, width, ui::kColumnTitleBaseline,
-                 moreText(language, static_cast<int>(dates.next.size() - list.size())),
-                 ui::Color::kBlack, ui::Align::kRight);
-  } else {
+  const int hidden = static_cast<int>(dates.next.size() - list.size());
+  ui::drawColumnTitle(canvas, 0, width, ui::kColumnTitleBaseline, title(language),
+                      hidden > 0 ? moreText(language, hidden) : "", &kTitleIcon);
+  if (hidden == 0) {
     // Room left: the later dates, the soonest first.
     for (const Collection& c : dates.later) {
       std::vector<Collection> with = list;
@@ -195,14 +206,7 @@ void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
     } else {
       y += s.step;
     }
-    std::string note;
-    if (section == 2) {
-      note = (c.date.maybe ? label(language, Label::kAbout) : "") +
-             dateText(language, c.date.day, style);
-    } else if (c.date.maybe) {
-      note = label(language, Label::kProbably);
-    }
-    drawBin(canvas, c, note, narrow, y);
+    drawBin(canvas, c, section == 2 ? dateText(language, c.date.day, style) : "", narrow, y);
   }
 }
 

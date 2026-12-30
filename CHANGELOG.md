@@ -10,9 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - New widget **garbage collection** (`garbage`): which bin is emptied today,
-  tomorrow and next, from the iCal address of your operator's collection
-  calendar (tested with the AWM Munich; two addresses, e.g. for this and
-  the next year) or from bins entered by hand with a date and an interval.
+  tomorrow and next, from your operator's collection calendar (an iCal
+  address, tested with the AWM Munich, or an uploaded `.ics` file; two of
+  them, e.g. for this and the next year) or from bins entered by hand with
+  a date and an interval. The dates are kept on the display, also if a link
+  stops working.
   The settings page checks a calendar before it is saved, the column tells
   in time that a calendar ends, and the band names the bins in the evening
   before and in the morning. Based on the widget by

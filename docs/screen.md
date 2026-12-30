@@ -25,8 +25,8 @@ columns of the widgets are described on their own pages:
 - Short disturbances of up to 60 s are bridged silently. After that a
   widget shows its last data with the badge "Stand 14:32"; a widget that
   never had data shows "Keine Verbindung". A failing widget only affects
-  its own column. The garbage collection keeps its dates for 7 days
-  without a notice. A lost Wi-Fi connection is likewise only shown (a
+  its own column. The garbage collection keeps its dates for 14
+  days without a notice, also over a restart. A lost Wi-Fi connection is likewise only shown (a
   struck-through Wi-Fi symbol after the time) after 60 s; the display
   keeps reconnecting in the background.
 - Columns that are not set up yet say what is missing and "Auf der
