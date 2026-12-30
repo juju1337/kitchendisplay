@@ -24,7 +24,6 @@
 #include "widgets/app.h"
 #include "widgets/calendar/parser.h"
 #include "widgets/calendar/widget.h"
-#include "widgets/garbage/widget.h"
 #include "widgets/mvg/departures.h"
 #include "widgets/mvg/widget.h"
 #include "widgets/route/widget.h"
@@ -161,11 +160,6 @@ class RouteFixtureSource : public widgets::route::Source {
   int requests = 0;
 };
 
-class NoCalendar : public widgets::garbage::Source {
- public:
-  bool fetchCalendar(const std::string&, widgets::calendar::Parser&) override { return false; }
-};
-
 constexpr char kConfig[] = R"({
   "language": "de",
   "display": {"full_refresh_minutes": 60},
@@ -201,7 +195,6 @@ struct Rig {
     s.weather = &weather;
     s.calendar = &calendar;
     s.route = &route;
-    s.garbage = &garbage;
     return s;
   }
 
@@ -222,7 +215,6 @@ struct Rig {
   WeatherFixtureSource weather;
   CalendarFixtureSource calendar;
   RouteFixtureSource route;
-  NoCalendar garbage;
   hal::PngDisplay display;
   widgets::App app;
   core::ConfigIssues issues;
@@ -243,24 +235,6 @@ bool contains(const std::vector<hal::Rect>& regions, int x, int y) {
 
 void setUp() {}
 void tearDown() { test_support::ignoreIfReferencesWritten(); }
-
-// Bins entered by hand need no request; in the evening the sentence names
-// the bin of tomorrow.
-void test_garbage_column_and_sentence() {
-  std::string config = kConfig;
-  config.replace(config.find('{'), 1, R"({"layout": {"slots": ["mvg", "garbage", "weather"]},)");
-  const std::string key = R"("widgets": {)";
-  config.replace(config.find(key), key.size(), key + R"("garbage": {"lines": true, "bins": [
-    {"name": "Biotonne", "kind": "organic", "date": "2026-10-20", "weeks": 2},
-    {"name": "Restmülltonne", "kind": "general", "date": "2026-10-21"},
-    {"name": "Gelbe Tonne", "kind": "packaging", "date": "2026-10-22", "weeks": 2},
-    {"name": "Papiertonne", "kind": "paper", "date": "2026-10-28", "weeks": 2}]}, )");
-  Rig rig(config.c_str(), "garbage");
-  TEST_ASSERT_EQUAL_size_t(0, rig.issues.size());
-  rig.app.controller().setNetworkConnected(true);
-  rig.runUntil(0);
-  checkPanel(rig.display, "sim_garbage");
-}
 
 void test_normal_operation_and_refresh_types() {
   Rig rig(kConfig, "normal");
@@ -965,7 +939,6 @@ void test_briefing_not_set_up() {
 
 int main() {
   UNITY_BEGIN();
-  RUN_TEST(test_garbage_column_and_sentence);
   RUN_TEST(test_normal_operation_and_refresh_types);
   RUN_TEST(test_short_outage_is_bridged_then_age_is_shown);
   RUN_TEST(test_mvg_fetch_is_spread_over_the_minute);

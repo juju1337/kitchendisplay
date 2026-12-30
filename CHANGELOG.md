@@ -24,19 +24,6 @@ Added new Muellabfuhr Widget
   day; holiday notices ("Achtung …") are left out. See
   `docs/widgets/muellabfuhr.md`.
 
-### Added
-
-- New widget **garbage collection** (`garbage`): which bin is emptied today,
-  tomorrow and next, from your operator's collection calendar (an iCal
-  address, tested with the AWM Munich, or an uploaded `.ics` file; two of
-  them, e.g. for this and the next year) or from bins entered by hand with
-  a date and an interval. The dates are kept on the display, also if a link
-  stops working.
-  The settings page checks a calendar before it is saved, the column tells
-  in time that a calendar ends, and the band names the bins in the evening
-  before and in the morning. Based on the widget by
-  [juju1337](https://github.com/juju1337/kitchendisplay).
-
 ### Fixed
 
 - The overview of the settings page no longer shows an age of thousands of

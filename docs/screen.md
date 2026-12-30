@@ -67,7 +67,7 @@ that width:
 | `db` | S (214 px) |
 | `weather` | S (214 px) |
 | `calendar` | S (214 px) |
-| `garbage` | S (214 px) |
+| `muellabfuhr` | S (214 px) |
 | `route` | M (280 px) |
 
 A widget in a column that is too narrow for it - a second one that needs M
