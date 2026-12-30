@@ -173,15 +173,24 @@ def wheelie():
 
 
 def title():
-    """Beside the title of the column, 16 x 16 px: a bin on wheels."""
+    """Beside the title of the column, 16 x 16 px: a bin on wheels. The body
+    goes down to the ground and leaves 1 px free all around the wheel."""
     im, d = canvas()
     d.polygon(P([(1, 2), (3, 0), (11, 0), (12, 2), (15, 2), (15, 4), (1, 4)]), fill=0)  # lid
-    d.polygon(P([(2, 5), (13, 5), (12, 14), (3, 14)]), fill=0)  # body
-    d.rectangle(R(3, 14, 6, 16), fill=0)  # foot
-    d.ellipse(R(8, 10, 15, 17), fill=255)  # wheel
+    d.polygon(P([(2, 5), (13, 5), (12, 16), (3, 16)]), fill=0)  # body
+    icon = finish_box(im, 140).crop((0, 0, 16, 16))
+    im, d = canvas()
     d.ellipse(R(9, 11, 14, 16), fill=0)
     d.rectangle(R(11, 13, 12, 14), fill=255)
-    return finish_box(im, 140).crop((0, 0, 16, 16))
+    wheel = finish_box(im, 140).crop((0, 0, 16, 16))
+    solid = wheel.copy()
+    solid.putpixel((11, 13), 0)
+    dots = [(x, y) for x in range(16) for y in range(16) if solid.getpixel((x, y)) == 0]
+    for x, y in dots:
+        icon.paste(255, (x - 1, y - 1, min(x + 2, 16), min(y + 2, 16)))
+    for x, y in dots:
+        icon.putpixel((x, y), wheel.getpixel((x, y)))
+    return icon
 
 
 ICONS = [("kBinIcon", "Restmülltonne", bin_icon),

@@ -52,7 +52,9 @@ class Files : public Source {
  public:
   std::map<std::string, std::string> files;
   cal::FetchError error = cal::FetchError::kNetwork;
+  std::string asked;
   bool fetchCalendar(const std::string& url, cal::Parser& parser) override {
+    asked += url;
     const auto it = files.find(url);
     if (it == files.end()) return false;
     parser.feed(it->second);
@@ -310,6 +312,13 @@ void test_an_uploaded_file_takes_the_place_of_a_link() {
   TEST_ASSERT_FALSE(s.fetches());
   TEST_ASSERT_EQUAL_size_t(3, s.bins().size());
   TEST_ASSERT_EQUAL_STRING("5.1.? 12.1.", dates(s.bins(), "Restmülltonne", today, 2).c_str());
+  // Beside a file only the other link is fetched.
+  c.urls[1] = "b";
+  api.files = {{"b", year2027()}};
+  GarbageSource both(api, c);
+  TEST_ASSERT_TRUE(both.fetches());
+  TEST_ASSERT_TRUE(both.fetch(kDec30));
+  TEST_ASSERT_EQUAL_STRING("b", api.asked.c_str());
   // Written by hand: what is no date is left out, an empty file reported.
   deserializeJson(section, R"({"file": {"bins": [{"name": "Bio", "dates": "20270113 20271399 x"}]},
                                "file2": {"bins": []}})");

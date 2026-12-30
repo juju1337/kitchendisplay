@@ -53,19 +53,11 @@
               "de": "Zweiter Kalender-Link (z. B. nächstes Jahr)",
               "en": "Second calendar link (e.g. next year)"
             },
-            "max": 1024,
-            "hint": {
-              "de": "Freiwillig. Beide Kalender werden zusammen angezeigt. Bitte keine private Google-Adresse eintragen: Diese Felder sind lesbar und stehen in der Sicherung.",
-              "en": "Optional. Both calendars are shown together. Please do not enter a private Google address: these fields can be read and are part of the backup."
-            }
+            "max": 1024
           },
           {
             "type": "part",
             "name": "file2"
-          },
-          {
-            "type": "part",
-            "name": "check"
           }
         ]
       },
@@ -142,8 +134,8 @@
     },
     "texts": {
       "guide": {
-        "de": "Suche den Abfuhrkalender deines Entsorgers, kopiere dort die Adresse des iCal- bzw. ICS-Kalenders und füge sie hier ein. Beispiel München: AWM-Abfuhrkalender öffnen, Straße und Hausnummer eingeben, dann den Link zur ICS-Datei kopieren (Rechtsklick → „Adresse des Links kopieren“). Bietet dein Entsorger nur eine Datei zum Herunterladen an, wähle sie mit „Datei wählen“ aus.",
-        "en": "Look for the collection calendar of your operator, copy the address of the iCal or ICS calendar and paste it here. Example Munich: open the AWM calendar, enter street and house number, then copy the link of the ICS file (right click → “Copy link address”). If your operator only offers a file for download, choose it with “Choose file”."
+        "de": "Suche den Abfuhrkalender deines Entsorgers, kopiere dort die Adresse des iCal- bzw. ICS-Kalenders und füge sie hier ein. Beispiel München: AWM-Abfuhrkalender öffnen, Straße und Hausnummer eingeben, dann den Link zur ICS-Datei kopieren (Rechtsklick → „Adresse des Links kopieren“). Bietet dein Entsorger nur eine Datei zum Herunterladen an, nimm „Datei hochladen“.",
+        "en": "Look for the collection calendar of your operator, copy the address of the iCal or ICS calendar and paste it here. Example Munich: open the AWM calendar, enter street and house number, then copy the link of the ICS file (right click → “Copy link address”). If your operator only offers a file for download, use “Upload file”."
       },
       "guideLink": {
         "de": "AWM-Abfuhrkalender öffnen",
@@ -172,14 +164,6 @@
       "err_network": {
         "de": "Der Server ist gerade nicht erreichbar. Bitte später noch einmal prüfen.",
         "en": "The server cannot be reached right now. Please check again later."
-      },
-      "noUrl": {
-        "de": "Trage zuerst einen Kalender-Link ein. Eine Datei wird schon beim Auswählen geprüft.",
-        "en": "Enter a calendar link first. A file is checked when you choose it."
-      },
-      "nth": {
-        "de": "Link {n}: ",
-        "en": "Link {n}: "
       },
       "ownHint": {
         "de": "Für Tonnen ohne Kalender-Link, z. B. die Gelbe Tonne. Verschiebungen an Feiertagen kennt das Display hier nicht.",
@@ -293,10 +277,6 @@
         "de": "Höchstens 6 eigene Tonnen.",
         "en": "At most 6 own bins."
       },
-      "chooseFile": {
-        "de": "Statt Link: Datei wählen …",
-        "en": "Instead of a link: choose file …"
-      },
       "fileUsed": {
         "de": "Datei „{name}“, Termine bis {last}",
         "en": "File “{name}”, dates until {last}"
@@ -320,6 +300,22 @@
       "fileTooBig": {
         "de": "Die Datei ist zu groß für einen Abfuhrkalender.",
         "en": "The file is too large for a collection calendar."
+      },
+      "linkHint": {
+        "de": "Freiwillig. Beide Kalender werden zusammen angezeigt. Bitte keine private Google-Adresse eintragen: Diese Felder sind lesbar und stehen in der Sicherung.",
+        "en": "Optional. Both calendars are shown together. Please do not enter a private Google address: these fields can be read and are part of the backup."
+      },
+      "upload": {
+        "de": "Datei hochladen …",
+        "en": "Upload file …"
+      },
+      "clearLink": {
+        "de": "Link löschen",
+        "en": "Remove link"
+      },
+      "linkOff": {
+        "de": "Nicht nötig – Datei wird verwendet",
+        "en": "Not needed – a file is used"
       }
     }
   }

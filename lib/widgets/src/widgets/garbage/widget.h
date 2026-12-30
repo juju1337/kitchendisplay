@@ -116,7 +116,7 @@ calendar::FetchError readCalendar(Source& api, const std::string& url, int64_t t
 // The same for the text of an uploaded file.
 calendar::FetchError readFile(const std::string& text, int64_t today, Bins& bins);
 
-// Answer of the settings page's "Kalender prüfen" and "Datei wählen": the
+// Answer of the settings page's "Kalender prüfen" and "Datei hochladen": the
 // bins with their next date and, for a file, all dates for the configuration.
 std::string checkJson(calendar::FetchError error, const Bins& bins, int64_t today, bool file);
 

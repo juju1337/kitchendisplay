@@ -25,10 +25,11 @@ On the [settings page](../settings-page.md), page **Müllabfuhr** /
    click, "Copy link address"). Paste it and press **Kalender prüfen** /
    **Check calendar**: the display reads the calendar, also before saving,
    and lists the bins it found with their next date.
-   If your operator only offers a file for download, press **Statt Link:
-   Datei wählen …** / **Instead of a link: choose file …** and choose the
+   If your operator only offers a file for download, press **Datei
+   hochladen …** / **Upload file …** below the link and choose the
    `.ics` file. The display reads it at once and lists its
    bins; **Speichern** / **Save** keeps them. A file does not update itself.
+   The link is greyed out until you remove the file.
 2. **Second calendar** (optional), again a link or a file: many operators
    publish one file per year. Enter the one of the next year here as soon as
    it is there; both are shown together.
