@@ -417,6 +417,30 @@ int GarbageSource::rejected(int64_t today) const {
   return 0;
 }
 
+bool GarbageSource::ends(int64_t today, int64_t& last, int& calendar) const {
+  const Bins all = bins();
+  calendar = 0;
+  if (calendarEnds(all, today, last)) return true;
+  for (size_t i = 0; i < kMaxCalendars; i++) {
+    Bins own = config_.files[i].empty() ? loaded_[i].bins : config_.files[i];
+    own.erase(std::remove_if(
+                  own.begin(), own.end(),
+                  [&](const Bin& bin) { return calendar::excluded(config_.exclude, bin.name); }),
+              own.end());
+    // Long over: left out on purpose.
+    if (!calendarEnds(own, today, last) || last < today - kDaysBack) continue;
+    const bool goes_on = std::any_of(own.begin(), own.end(), [&](const Bin& bin) {
+      return std::any_of(all.begin(), all.end(), [&](const Bin& other) {
+        return other.name == bin.name && (other.weeks > 0 || other.dates.back().day > last);
+      });
+    });
+    if (goes_on) continue;
+    calendar = static_cast<int>(i) + 1;
+    return true;
+  }
+  return false;
+}
+
 bool GarbageSource::missing(int64_t today) const {
   for (size_t i = 0; i < kMaxCalendars; i++) {
     if (config_.urls[i].empty()) continue;

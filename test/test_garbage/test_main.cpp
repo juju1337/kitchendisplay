@@ -228,6 +228,39 @@ void test_the_end_of_a_calendar_is_announced() {
   TEST_ASSERT_FALSE(calendarEnds(bins, today, last));
 }
 
+void test_one_of_two_different_calendars_ends() {
+  const auto weekly = [](const char* name, int64_t first, int count) {
+    Bin bin{name, kindOf(name), {}, 0};
+    for (int i = 0; i < count; i++) bin.dates.push_back({first + 7 * i, false});
+    return bin;
+  };
+  const int64_t today = cal::daysFromCivil(2027, 6, 1);
+  Files api;
+  Config c;
+  c.files = {Bins{weekly("Restmüll", today - 30, 40)}, Bins{weekly("Gelbe Tonne", today - 30, 5)}};
+  int64_t last = 0;
+  int calendar = 0;
+  TEST_ASSERT_TRUE(GarbageSource(api, c).ends(today, last, calendar));
+  TEST_ASSERT_EQUAL_INT(2, calendar);
+  TEST_ASSERT_EQUAL_INT64(today - 2, last);
+  TEST_ASSERT_EQUAL_STRING("Kalender 2 endet am 30.5.",
+                           endsText(ui::Language::kGerman, last, calendar).c_str());
+  // Not weeks before, nor for good.
+  TEST_ASSERT_FALSE(GarbageSource(api, c).ends(today - 20, last, calendar));
+  TEST_ASSERT_FALSE(GarbageSource(api, c).ends(today + 80, last, calendar));
+  // The other calendar goes on with the bin (this and the next year), or it is
+  // entered by hand meanwhile, or hidden.
+  Config next = c;
+  next.files[0].push_back(weekly("Gelbe Tonne", today + 5, 30));
+  TEST_ASSERT_FALSE(GarbageSource(api, next).ends(today, last, calendar));
+  next = c;
+  next.own = {yellow()};
+  TEST_ASSERT_FALSE(GarbageSource(api, next).ends(today, last, calendar));
+  next = c;
+  next.exclude = {"GELB"};
+  TEST_ASSERT_FALSE(GarbageSource(api, next).ends(today, last, calendar));
+}
+
 void test_check_answer() {
   Files api;
   api.files = {{"b", year2027()}};
@@ -396,6 +429,19 @@ void test_pictures() {
     s.fetch(at(2026, 12, 21, 11));
     columns(s, at(2026, 12, 21, 11), core::DataState::kFresh, "garbage_calendar_ends");
   }
+  {
+    Config two = c;
+    two.own.clear();
+    two.urls = {"b", ""};
+    const int64_t first = cal::daysFromCivil(2026, 12, 2);
+    two.files[1] = {{"Gelbe Tonne",
+                     Kind::kPackaging,
+                     {{first, false}, {first + 14, false}, {first + 28, false}},
+                     0}};
+    GarbageSource s(api, two);
+    s.fetch(at(2026, 12, 21, 11));
+    columns(s, at(2026, 12, 28, 11), core::DataState::kFresh, "garbage_one_calendar_ends");
+  }
 }
 
 int main() {
@@ -408,6 +454,7 @@ int main() {
   RUN_TEST(test_sentences);
   RUN_TEST(test_configuration);
   RUN_TEST(test_the_end_of_a_calendar_is_announced);
+  RUN_TEST(test_one_of_two_different_calendars_ends);
   RUN_TEST(test_check_answer);
   RUN_TEST(test_dates_of_the_links_survive_a_restart);
   RUN_TEST(test_an_uploaded_file_takes_the_place_of_a_link);

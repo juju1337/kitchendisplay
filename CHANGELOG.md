@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before and in the morning. Based on the widget by
   [juju1337](https://github.com/juju1337/kitchendisplay).
 
+### Fixed
+
+- The overview of the settings page no longer shows an age of thousands of
+  days for data that was fetched before the display knew the time.
+
 ## [1.3.1] - 2026-12-23
 
 A small version: events of several days take up less room in the calendar,

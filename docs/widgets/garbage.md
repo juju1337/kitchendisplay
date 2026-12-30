@@ -73,8 +73,9 @@ other name gets a general symbol. An event for several bins at once
 **Notices** below the title:
 
 - "Kalender endet am 30.12." / "Calendar ends on 30 Dec": the known dates of
-  all calendars end within 14 days. Enter the calendar of the next year. If
-  only one of two different calendars ends, there is no notice.
+  the calendars end within 14 days. Enter the calendar of the next year.
+  With two different calendars "Kalender 2 endet am …" / "Calendar 2 ends
+  on …" names the one that ends.
 - "Kalender 2 prüfen" / "Check calendar 2": there is no calendar at this
   address, or it has been gone for more than 14 days. Correct the link or
   choose a file.

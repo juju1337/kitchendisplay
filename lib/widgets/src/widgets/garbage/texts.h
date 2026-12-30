@@ -33,7 +33,8 @@ std::string dateText(ui::Language language, int64_t day, DateStyle style);
 
 std::string moreText(ui::Language language, int count);      // "+ 1 weitere"
 std::string checkText(ui::Language language, int calendar);  // "Kalender 2 prüfen"
-std::string endsText(ui::Language language, int64_t day);    // "Kalender endet am 31.12."
+// "Kalender endet am 31.12."; "Kalender 2 endet am 31.12." if only that one ends.
+std::string endsText(ui::Language language, int64_t day, int calendar);
 
 // The sentence of the band about the bins emptied tomorrow (or today).
 Part sentence(ui::Language language, const std::vector<std::string>& names, bool tomorrow,

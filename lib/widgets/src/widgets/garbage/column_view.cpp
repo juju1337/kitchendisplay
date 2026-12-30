@@ -126,12 +126,13 @@ void GarbageColumnView::draw(ui::Canvas& canvas, const DrawContext& context) {
   const Upcoming dates = clock ? upcomingOf(bins, today) : Upcoming();
 
   int64_t last = 0;
+  int ending = 0;
   std::string notice, action;
   if (const int calendar = source_.rejected(today)) {
     notice = checkText(language, calendar);
     action = label(language, Label::kNewAddress);
-  } else if (clock && calendarEnds(bins, today, last)) {
-    notice = endsText(language, last);
+  } else if (clock && source_.ends(today, last, ending)) {
+    notice = endsText(language, last, ending);
     action = label(language, Label::kNewAddress);
   } else if ((state == core::DataState::kNoData || state == core::DataState::kStale) &&
              (!clock || source_.missing(today))) {

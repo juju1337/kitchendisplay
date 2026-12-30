@@ -5,10 +5,15 @@
 namespace core {
 
 void Freshness::success(int64_t now_ms, int64_t wall_s) {
-  (void)now_ms;
   has_data_ = true;
   failing_ = false;
+  last_success_ms_ = now_ms;
   last_success_wall_s_ = isValidUnixTime(wall_s) ? wall_s : 0;
+}
+
+void Freshness::clockSet(int64_t now_ms, int64_t wall_s) {
+  if (!has_data_ || last_success_wall_s_ > 0 || !isValidUnixTime(wall_s)) return;
+  last_success_wall_s_ = wall_s - (now_ms - last_success_ms_) / 1000;
 }
 
 void Freshness::failure(int64_t now_ms) {

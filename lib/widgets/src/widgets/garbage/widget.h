@@ -148,6 +148,9 @@ class GarbageSource : public DataSource {
   // The first link (1, 2) that leads to no calendar, 0 if none. While there
   // are dates from before only once they are old.
   int rejected(int64_t today) const;
+  // Whether the calendars end soon: all of them (calendar = 0), or one (1, 2)
+  // whose bins no other calendar goes on with.
+  bool ends(int64_t today, int64_t& last, int& calendar) const;
   // Whether a calendar (not only own bins) is entered.
   bool hasCalendar() const;
   // Whether a link was never read or its dates are old.

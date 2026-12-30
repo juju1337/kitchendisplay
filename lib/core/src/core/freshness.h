@@ -26,6 +26,8 @@ class Freshness {
 
   void success(int64_t now_ms, int64_t wall_s);
   void failure(int64_t now_ms);
+  // The clock is right now: dates a success from before.
+  void clockSet(int64_t now_ms, int64_t wall_s);
   // How long failures are bridged; kGraceMs if not set.
   void setGrace(int64_t grace_ms) { grace_ms_ = grace_ms; }
   void setNotSetUp(bool not_set_up) { not_set_up_ = not_set_up; }
@@ -42,6 +44,7 @@ class Freshness {
   bool has_data_ = false;
   bool failing_ = false;
   int64_t failing_since_ms_ = 0;
+  int64_t last_success_ms_ = 0;
   int64_t last_success_wall_s_ = 0;
 };
 

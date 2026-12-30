@@ -64,8 +64,10 @@ std::string checkText(ui::Language language, int calendar) {
                           : "Check calendar " + std::to_string(calendar);
 }
 
-std::string endsText(ui::Language language, int64_t day) {
-  return (german(language) ? "Kalender endet am " : "Calendar ends on ") +
+std::string endsText(ui::Language language, int64_t day, int calendar) {
+  const std::string number = calendar > 0 ? " " + std::to_string(calendar) : "";
+  return (german(language) ? "Kalender" + number + " endet am "
+                           : "Calendar" + number + " ends on ") +
          dayAndMonth(language, day);
 }
 

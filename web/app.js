@@ -48,7 +48,7 @@ const TEXTS = {
     stConnected: "Verbunden mit „{ssid}“", stNoWifi: "Nicht verbunden", stSignal: "Signal {q}", stVersion: "Version {v}",
     stUp: "läuft seit {d}", upMin: "{n} Min.", upH: "{n} Std.", upD1: "1 Tag", upD: "{n} Tagen",
     agoNow: "gerade eben", agoMin: "vor {n} Min.", agoH: "vor {n} Std.", agoD1: "vor 1 Tag", agoD: "vor {n} Tagen",
-    stNotSetUp: "nicht eingerichtet", stNoData: "keine Daten", stWaiting: "wartet", stFailing: "Abruf gestört",
+    stNotSetUp: "nicht eingerichtet", stNoData: "keine Daten", stWaiting: "wartet", stOk: "aktuell", stOld: "veraltet", stFailing: "Abruf gestört",
     stStale: "veraltet, {ago}",
     display: "Anzeige",
     arrangement: "Aufteilung",
@@ -176,7 +176,7 @@ const TEXTS = {
     stConnected: "Connected to “{ssid}”", stNoWifi: "Not connected", stSignal: "Signal {q}", stVersion: "Version {v}",
     stUp: "running for {d}", upMin: "{n} min", upH: "{n} h", upD1: "1 day", upD: "{n} days",
     agoNow: "just now", agoMin: "{n} min ago", agoH: "{n} h ago", agoD1: "1 day ago", agoD: "{n} days ago",
-    stNotSetUp: "not set up", stNoData: "no data", stWaiting: "waiting", stFailing: "fetch failing",
+    stNotSetUp: "not set up", stNoData: "no data", stWaiting: "waiting", stOk: "up to date", stOld: "outdated", stFailing: "fetch failing",
     stStale: "outdated, {ago}",
     display: "Display",
     arrangement: "Arrangement",
@@ -1763,7 +1763,8 @@ function renderStatus() {
     const kind = src.state === "no data" || failing ? "bad" : src.state === "ok" ? "ok" : "warn";
     const text = src.state === "not set up" ? t("stNotSetUp") : src.state === "no data" ? t("stNoData")
       : src.state === "waiting" ? t("stWaiting") : failing ? t("stFailing")
-        : src.state === "stale" ? t("stStale", { ago: ago(src.last_success) }) : ago(src.last_success);
+        : !src.last_success ? t(src.state === "stale" ? "stOld" : "stOk")  // before the clock was set
+          : src.state === "stale" ? t("stStale", { ago: ago(src.last_success) }) : ago(src.last_success);
     return el("div", {}, el("b", {}, el("i", { class: "dot " + kind }), widgetName(src.name)), el("small", {}, text));
   });
   $("status").replaceChildren(el("div", { class: "card status" },

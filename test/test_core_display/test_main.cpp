@@ -190,6 +190,12 @@ void test_freshness_without_data() {
   f.success(70000, 0);  // clock not synchronised yet
   TEST_ASSERT_TRUE(f.state(70000) == DataState::kFresh);
   TEST_ASSERT_EQUAL_INT64(0, f.lastSuccessWall());
+  f.clockSet(80000, 0);
+  TEST_ASSERT_EQUAL_INT64(0, f.lastSuccessWall());
+  f.clockSet(90000, kWall);  // known now: 20 s ago
+  TEST_ASSERT_EQUAL_INT64(kWall - 20, f.lastSuccessWall());
+  f.clockSet(95000, kWall + 5);
+  TEST_ASSERT_EQUAL_INT64(kWall - 20, f.lastSuccessWall());
   f.setNotSetUp(true);
   TEST_ASSERT_TRUE(f.state(70000) == DataState::kNotSetUp);
 }
@@ -647,6 +653,25 @@ void test_controller_reports_only_fetching_sources() {
   TEST_ASSERT_TRUE(c.sourceReports()[0].last_success_wall_s > 0);
 }
 
+// The first fetch after the start may come before the time (NTP).
+void test_controller_dates_a_fetch_from_before_the_clock_was_set() {
+  FakeClock clock;
+  clock.wall_valid = false;
+  hal::PngDisplay display(16, 8);
+  FakeRenderer renderer;
+  core::DisplayController c(clock, display, renderer, 60);
+  FakeContent a;
+  c.addContent(a);
+  c.setNetworkConnected(true);
+  c.step();
+  TEST_ASSERT_EQUAL_INT64(0, c.sourceReports()[0].last_success_wall_s);
+  clock.advance(5000);
+  clock.wall_valid = true;
+  c.step();
+  TEST_ASSERT_EQUAL_size_t(1, a.calls.size());
+  TEST_ASSERT_EQUAL_INT64(kWall, c.sourceReports()[0].last_success_wall_s);
+}
+
 // The system page shows the size of the last answer and the next fetch.
 void test_controller_reports_size_and_next_fetch() {
   FakeClock clock;
@@ -1060,6 +1085,7 @@ int main() {
   RUN_TEST(test_controller_logs_failures_once_and_the_recovery);
   RUN_TEST(test_controller_logs_retry_after);
   RUN_TEST(test_controller_reports_only_fetching_sources);
+  RUN_TEST(test_controller_dates_a_fetch_from_before_the_clock_was_set);
   RUN_TEST(test_controller_reports_size_and_next_fetch);
   RUN_TEST(test_controller_logs_a_summary_every_hour);
   RUN_TEST(test_controller_logs_phases_and_refreshes_every_hour);
