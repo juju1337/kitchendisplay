@@ -94,12 +94,15 @@ class DataSource : public core::Content {
     (void)language;
     return {};
   }
-  // Its part of the band's sentence; only asked while its data is fresh and
-  // its switch "widgets.<id>.band" is on.
+  // Its part of the band's sentence; only asked while its data is fresh (see
+  // bandPartStaysRight()) and its switch "widgets.<id>.band" is on.
   virtual Part bandPart(const BandContext& context) const {
     (void)context;
     return {};
   }
+  // True: bandPart() is asked in every state, because what the source knows
+  // stays right without an update (the dates of a year).
+  virtual bool bandPartStaysRight() const { return false; }
   virtual BandName bandName(ui::Language language) const {
     (void)language;
     return {};

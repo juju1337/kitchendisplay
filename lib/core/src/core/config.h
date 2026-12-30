@@ -22,6 +22,9 @@ namespace core {
 inline constexpr int kConfigVersion = 1;
 inline constexpr size_t kMaxConfigBytes = 16384;
 inline constexpr char kConfigPath[] = "/config.json";
+// What the garbage collection keeps over a restart (the dates read from its
+// links); emptied together with the settings.
+inline constexpr char kKeptDatesPath[] = "/dates.json";
 
 // A problem found while reading the configuration, e.g.
 // {"display.full_refresh_minutes", "must be between 1 and 1440"}.

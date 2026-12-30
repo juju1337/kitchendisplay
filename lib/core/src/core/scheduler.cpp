@@ -133,8 +133,11 @@ void Scheduler::markFailure(TaskId id, int64_t now_ms, int64_t wall_s, uint32_t 
   }
   // The delay doubles with every failure in a row; the next regular slot
   // caps it.
-  const int64_t retry_ms = (static_cast<int64_t>(t.schedule.retry_s) * 1000) << t.retry_level;
+  int64_t retry_ms = (static_cast<int64_t>(t.schedule.retry_s) * 1000) << t.retry_level;
   if (t.retry_level < kMaxRetryLevel) t.retry_level++;
+  if (t.schedule.retry_max_s > 0) {
+    retry_ms = std::min(retry_ms, static_cast<int64_t>(t.schedule.retry_max_s) * 1000);
+  }
   t.next_due_ms = std::min(now_ms + retry_ms, next_slot);
 }
 

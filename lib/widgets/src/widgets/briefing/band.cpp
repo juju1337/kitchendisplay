@@ -300,7 +300,8 @@ void BandView::draw(ui::Canvas& canvas, const DrawContext& context) {
   if (core::isValidUnixTime(context.now_s)) {
     const BandContext band = bandContext(context, sentence_forecast);
     for (size_t i = 0; i < sources_.size() && i < context.sources.size(); i++) {
-      if (sources_[i].sentence && context.sources[i].state == core::DataState::kFresh) {
+      if (sources_[i].sentence && (context.sources[i].state == core::DataState::kFresh ||
+                                   sources_[i].source->bandPartStaysRight())) {
         data.parts.push_back(sources_[i].source->bandPart(band));
       }
     }

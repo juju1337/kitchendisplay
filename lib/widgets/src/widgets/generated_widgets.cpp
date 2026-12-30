@@ -3,7 +3,6 @@
 
 #include "widgets/calendar/widget.h"
 #include "widgets/db/widget.h"
-#include "widgets/muellabfuhr/widget.h"
 #include "widgets/mvg/widget.h"
 #include "widgets/route/widget.h"
 #include "widgets/weather/widget.h"
@@ -14,7 +13,6 @@
 #include "widgets/calendar/setup.h"
 #include "widgets/db/api.h"
 #include "widgets/db/setup.h"
-#include "widgets/muellabfuhr/api.h"
 #include "widgets/mvg/api.h"
 #include "widgets/mvg/setup.h"
 #include "widgets/route/api.h"
@@ -51,12 +49,6 @@ const std::vector<WidgetType>& widgetTypes() {
          return calendar::createSource(section, services.calendar, issues);
        },
        calendar::createView, &calendar::kSecret, calendar::name},
-      {"muellabfuhr", ui::SizeStep::kS, false, false, true,
-       [](JsonObjectConst root, const Services& services, core::ConfigIssues& issues) {
-         const JsonObjectConst section = core::widgetSection(root, "muellabfuhr");
-         return muellabfuhr::createSource(section, services.muellabfuhr, issues);
-       },
-       muellabfuhr::createView, nullptr, muellabfuhr::name},
       {"route", ui::SizeStep::kM, true, false, true,
        [](JsonObjectConst root, const Services& services, core::ConfigIssues& issues) {
          const JsonObjectConst section = core::widgetSection(root, "route");
@@ -80,7 +72,6 @@ Services deviceServices() {
   s.db = db::deviceSource();
   s.weather = weather::deviceSource();
   s.calendar = calendar::deviceSource();
-  s.muellabfuhr = muellabfuhr::deviceSource();
   s.route = route::deviceSource();
   return s;
 }
@@ -91,6 +82,7 @@ std::vector<core::SettingsRoute> settingsRoutes() {
   db::addSettingsRoutes(routes);
   weather::addSettingsRoutes(routes);
   calendar::addSettingsRoutes(routes);
+  garbage::addSettingsRoutes(routes);
   route::addSettingsRoutes(routes);
   return routes;
 }

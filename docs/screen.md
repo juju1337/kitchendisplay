@@ -6,14 +6,14 @@ how the screen is laid out and how the sentence of the band is made. The
 columns of the widgets are described on their own pages:
 [MVG departures](widgets/departures.md), [DB departures](widgets/db.md),
 [weather](widgets/weather.md), [calendar](widgets/calendar.md),
-[garbage collection](widgets/muellabfuhr.md), [route](widgets/route.md), [Wi-Fi QR code](widgets/wifi_qr.md).
 
 ## Updates and old data
 
 - The clock is redrawn every minute. Departures (MVG and DB) are fetched
   once a minute (each at a second between 20 and 45), the weather every 30 minutes and the
   calendar every 15 minutes or as set (both at a second between 2 and 15),
-  the route in its time window (seconds 46–59); new departures and routes
+  the route in its time window (seconds 46–59), the garbage collection once
+  a week; new departures and routes
   appear with the next minute (at once if they arrive late), new weather or
   calendar data at once. A widget whose update fails is tried again after a
   short time that doubles with every attempt, up to its regular interval;
@@ -24,7 +24,8 @@ columns of the widgets are described on their own pages:
 - Short disturbances of up to 60 s are bridged silently. After that a
   widget shows its last data with the badge "Stand 14:32"; a widget that
   never had data shows "Keine Verbindung". A failing widget only affects
-  its own column. A lost Wi-Fi connection is likewise only shown (a
+  its own column. The garbage collection keeps its dates for 14
+  days without a notice, also over a restart. A lost Wi-Fi connection is likewise only shown (a
   struck-through Wi-Fi symbol after the time) after 60 s; the display
   keeps reconnecting in the background.
 - Columns that are not set up yet say what is missing and "Auf der
@@ -66,6 +67,7 @@ that width:
 | `db` | S (214 px) |
 | `weather` | S (214 px) |
 | `calendar` | S (214 px) |
+| `garbage` | S (214 px) |
 | `route` | M (280 px) |
 
 A widget in a column that is too narrow for it - a second one that needs M
@@ -172,6 +174,12 @@ Morgen" until 11:00, "Guten Tag" until 18:00, then "Guten Abend"), then
      There is no sentence about faster alternatives: TomTom already picks
      the fastest route with the traffic of now;
 
+   - the bins emptied tomorrow (in the evening, from the hour on which the
+     weather sentence talks about tomorrow) or today (until 9 o'clock), if
+     the garbage collection is on the screen: "Morgen wird die Biotonne
+     geleert.", for other names than "…tonne" "Morgen ist Müllabfuhr:
+     Restmüll und Papier."; an uncertain date "… voraussichtlich …";
+
 4. the next event of the calendar (if the calendar is on the screen and
    `widgets.calendar.band` is switched on; off by default): until
    the evening (the hour from which the weather sentence talks about
@@ -194,7 +202,7 @@ band picks them so that the sentence fills at least half and at most about
 if only one widget has something to say, it tells more; if several do,
 they get shorter. Of the combinations that fit within that range, the
 higher rank keeps the longer form, so the event gets shorter first, then
-a jam, a cancellation, the weather and a notice. If none is within the range,
+the garbage collection, a jam, a cancellation, the weather and a notice. If none is within the range,
 the band takes one that reaches half and goes least beyond it; if all stay
 below half, the longest.
 
@@ -204,14 +212,15 @@ below half, the longest.
 | Cancellation | "…, die nächste fährt um 08:14." (next departure of the same line to the same destination) | "Die S2 um 07:54 nach Dachau fällt aus." | "S2 um 07:54 fällt aus." |
 | Jam | "9 Minuten Stau auf der A99." | "9 min Stau auf der A99." | "A99: 9 min Stau." (none without the road); closure "Sperrung auf der A99, 9 Minuten Stau." / "Sperrung auf der A99." / "A99 gesperrt.", "Sperrung." |
 | Weather | a look ahead: in the morning "Am Abend noch 9°.", in the afternoon the sentence about tomorrow ("Morgen ebenso, bis 8°." if it would say the same weather as today's), in the evening "Heute Nacht bis 2°." | as above | without the temperature ("Heute wird es sonnig."); a storm stays |
+| Garbage collection | – | "Morgen wird die Biotonne geleert." | "Morgen: Biotonne." |
 | Event | "…, danach um 14:00 Elternabend." (next event with a time of the same day) | "Um 09:30 Zahnarzt." | "09:30 Zahnarzt.", "Morgen 08:00 Zahnarzt.", "Heute: Geburtstag Oma.", title shortened with "…" |
 
 English in the same way ("S2 at 07:54 cancelled.", "Still 9° in the
 evening.", "Down to 2° tonight.", "…, then Elternabend at 14:00.", "A 9-minute
 delay on the A99.", "A99: 9 min delay.", "Road closed on the A99."). Only if
 even the shorter forms of all parts do not fit, the greeting is left out,
-then the part of the lowest rank (the event first, then a jam, then a
-cancellation). This happens only
+then the part of the lowest rank (the event first, then the garbage
+collection, a jam and a cancellation). This happens only
 when much comes together, e.g. no Wi-Fi, a cancellation, a storm and an
 event. With nothing else to say the greeting names the weekday: "Guten
 Morgen und einen schönen Dienstag.", "Noch einen schönen Dienstag.",
@@ -219,13 +228,14 @@ Morgen und einen schönen Dienstag.", "Noch einen schönen Dienstag.",
 "Have a nice Tuesday evening."); at night only "Ruhige Nacht." ("Have a
 good night."). Parts of sources without fresh data are left
 out. The band reads the weather section (`widgets.weather`) even if the
-weather column is not on the screen, the departures, the route and the
-calendar only if they are on the screen.
+weather column is not on the screen, the departures, the route, the
+garbage collection and the calendar only if they are on the screen.
 Every widget with a part in the band has a switch `band` in its section
 that takes its part out of the sentence: `widgets.weather.band: false`
 leaves out the weather sentence (the picture stays), `widgets.mvg.band:
 false` and `widgets.db.band: false` the cancellation of their widget,
-`widgets.route.band: false` the jam. The event of
+`widgets.route.band: false` the jam and `widgets.garbage.band: false` the
+bins. The event of
 the calendar is off by default; `widgets.calendar.band: true` adds it. The notes on failed updates do not depend on it. The weather is
 fetched for the band picture whenever a place is set, also without a weather
 column and with `widgets.weather.band: false`; without a place the band

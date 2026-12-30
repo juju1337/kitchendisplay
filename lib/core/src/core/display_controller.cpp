@@ -51,6 +51,7 @@ void DisplayController::addContent(Content& content) {
   if (!content.isSetUp()) {
     e.freshness.setNotSetUp(true);
   } else if (content.fetches()) {
+    e.freshness.setGrace(content.graceMs());
     Schedule schedule = content.schedule();
     if (schedule.spread_s > 0 && schedule.offset_s >= 0) {
       schedule.offset_s += static_cast<int32_t>(clock_.randomNumber() % (schedule.spread_s + 1));
@@ -317,7 +318,14 @@ int64_t DisplayController::step() {
   // The first valid time (NTP) shows the date and realigns the schedule.
   if (isValidUnixTime(wall_s) != wall_valid_) {
     wall_valid_ = isValidUnixTime(wall_s);
-    if (wall_valid_) logInfo("time", "clock set (NTP)");
+    if (wall_valid_) {
+      logInfo("time", "clock set (NTP)");
+      for (Entry& e : entries_) {
+        if (!e.content->fetches()) continue;
+        e.freshness.clockSet(now_ms, wall_s);
+        e.report.last_success_wall_s = e.freshness.lastSuccessWall();
+      }
+    }
     redraw_needed = true;
   }
 

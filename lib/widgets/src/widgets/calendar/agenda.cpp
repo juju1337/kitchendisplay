@@ -107,8 +107,8 @@ std::string countdown(int64_t now_s, int64_t start, ui::Language language) {
 
 }  // namespace
 
-Occurrences expandEvents(const Parser& parser, int64_t first_day, int64_t last_day,
-                         bool* truncated) {
+Occurrences expandEvents(const Parser& parser, int64_t first_day, int64_t last_day, bool* truncated,
+                         size_t max) {
   std::vector<const Event*> overrides;
   for (const Event& e : parser.events()) {
     if (e.recurrence_id.valid()) overrides.push_back(&e);
@@ -123,7 +123,7 @@ Occurrences expandEvents(const Parser& parser, int64_t first_day, int64_t last_d
   bool full = false;
   auto add = [&](Occurrence o) {
     if (o.last_day < first_day || o.first_day > last_day) return;
-    if (out.size() < kMaxOccurrences) {
+    if (out.size() < max) {
       out.push_back(std::move(o));
       return;
     }
@@ -195,7 +195,7 @@ std::vector<AgendaDay> buildAgenda(const Occurrences& occurrences, int64_t now_s
       const bool timed_start = !o.all_day && o.first_day == d;
       if (!display.all_day && !timed_start) continue;
       const std::string_view summary(o.summary.data(), o.summary.size());
-      if (excluded(display, summary)) continue;
+      if (excluded(display.exclude, summary)) continue;
       Entry entry;
       // Emoji become icons (or disappear): the fonts have no emoji.
       entry.title = ui::mapEmoji(summary);

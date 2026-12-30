@@ -28,6 +28,10 @@ in: one containing "reject", "html", "offline" or "slow" gives that error,
 any other one works (12 events); without an address the saved one is
 tested (3 events).
 
+"Kalender prüfen" of the garbage collection (POST /api/garbage/check): an
+address containing "offline" or "reject" gives that error, any other
+https:// one has three bins; so has every chosen calendar file.
+
 TomTom route widget (POST /api/route/places, /api/route/keytest,
 /api/route/test) answers with invented routes and places, never TomTom's.
 A key typed in containing "reject", "norouting", "nosearch", "quota" or
@@ -292,6 +296,24 @@ class Handler(BaseHTTPRequestHandler):
                 error = next((e for w, e in (("reject", "address"), ("html", "not_ical"), ("offline", "network"),
                                              ("slow", "timeout")) if w in url), None)
                 answer = {"ok": False, "error": error} if error else {"ok": True, "events": 12, "days": 7}
+            return self.send(200, answer)
+        if p == "/api/garbage/check":
+            url, text = (body or {}).get("url") or "", (body or {}).get("text") or ""
+            time.sleep(0.8)
+            if text:
+                url = "https://" if "BEGIN:VCALENDAR" in text else "reject"
+            error = "network" if "offline" in url else "address" if "reject" in url or not url.startswith("https://") else None
+            if error:
+                return self.send(200, {"ok": False, "error": error})
+            answer = {"ok": True, "last": "2027-12-29", "bins": [
+                {"name": "Restmülltonne", "next": "2027-01-05"},
+                {"name": "Papiertonne", "next": "2027-01-06"},
+                {"name": "Biotonne", "next": "2027-01-13"}]}
+            if text:
+                answer["dates"] = [
+                    {"name": "Restmülltonne", "dates": "20270105? 20270112 20271228"},
+                    {"name": "Papiertonne", "dates": "20270106? 20270120 20271222"},
+                    {"name": "Biotonne", "dates": "20270113 20270127 20271229"}]
             return self.send(200, answer)
         if p == "/api/db/test":
             return self.send(200, db_answer(body or {}))

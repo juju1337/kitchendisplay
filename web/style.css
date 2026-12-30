@@ -108,10 +108,12 @@ label, .label { display: block; font-weight: 600; margin: 14px 0 6px; font-size:
 .hint { color: var(--muted); font-size: 13px; line-height: 1.45; margin: 6px 0 0; }
 .lead { margin: 0 0 4px; font-weight: 600; }
 code { font-family: var(--mono); font-size: 13px; }
-input[type=text], input[type=password], input[type=number], input[type=time], select {
+input[type=text], input[type=password], input[type=number], input[type=time], input[type=date], select {
   width: 100%; height: 46px; font: 16px var(--sans); padding: 0 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--panel); color: var(--ink);
 }
 select { -webkit-appearance: none; appearance: none; padding-right: 36px; background: var(--panel) var(--chev) no-repeat right 10px center / 20px 20px; }
+input:disabled { background: var(--line); border-color: var(--line); cursor: not-allowed; }
+input:disabled::placeholder { color: var(--muted); opacity: 1; }
 input.bad, select.bad { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
 input:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, a.button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .row { display: flex; gap: 10px; }

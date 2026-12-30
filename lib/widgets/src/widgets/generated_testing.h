@@ -7,7 +7,6 @@
 
 #include "widgets/calendar/testing.h"
 #include "widgets/db/testing.h"
-#include "widgets/muellabfuhr/testing.h"
 #include "widgets/mvg/testing.h"
 #include "widgets/registry.h"
 #include "widgets/route/testing.h"
@@ -34,8 +33,6 @@ inline const std::vector<Kit>& kits() {
        nullptr},
       {"calendar", widgets::calendar::testing::readSetting,
        widgets::calendar::testing::largeResponse, nullptr},
-      {"muellabfuhr", widgets::muellabfuhr::testing::readSetting,
-       widgets::muellabfuhr::testing::largeResponse, nullptr},
       {"route", widgets::route::testing::readSetting, widgets::route::testing::largeResponse,
        nullptr},
       {"wifi_qr", widgets::wifi_qr::testing::readSetting, nullptr,
@@ -50,7 +47,6 @@ struct Replays {
   widgets::db::testing::Replay db_replay;
   widgets::weather::testing::Replay weather_replay;
   widgets::calendar::testing::Replay calendar_replay;
-  widgets::muellabfuhr::testing::Replay muellabfuhr_replay;
   widgets::route::testing::Replay route_replay;
 
   Services services(const std::string& body) {
@@ -63,8 +59,6 @@ struct Replays {
     s.weather = &weather_replay;
     calendar_replay.body = &body;
     s.calendar = &calendar_replay;
-    muellabfuhr_replay.body = &body;
-    s.muellabfuhr = &muellabfuhr_replay;
     route_replay.body = &body;
     s.route = &route_replay;
     return s;

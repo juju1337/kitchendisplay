@@ -48,7 +48,7 @@ const TEXTS = {
     stConnected: "Verbunden mit „{ssid}“", stNoWifi: "Nicht verbunden", stSignal: "Signal {q}", stVersion: "Version {v}",
     stUp: "läuft seit {d}", upMin: "{n} Min.", upH: "{n} Std.", upD1: "1 Tag", upD: "{n} Tagen",
     agoNow: "gerade eben", agoMin: "vor {n} Min.", agoH: "vor {n} Std.", agoD1: "vor 1 Tag", agoD: "vor {n} Tagen",
-    stNotSetUp: "nicht eingerichtet", stNoData: "keine Daten", stWaiting: "wartet", stFailing: "Abruf gestört",
+    stNotSetUp: "nicht eingerichtet", stNoData: "keine Daten", stWaiting: "wartet", stOk: "aktuell", stOld: "veraltet", stFailing: "Abruf gestört",
     stStale: "veraltet, {ago}",
     display: "Anzeige",
     arrangement: "Aufteilung",
@@ -176,7 +176,7 @@ const TEXTS = {
     stConnected: "Connected to “{ssid}”", stNoWifi: "Not connected", stSignal: "Signal {q}", stVersion: "Version {v}",
     stUp: "running for {d}", upMin: "{n} min", upH: "{n} h", upD1: "1 day", upD: "{n} days",
     agoNow: "just now", agoMin: "{n} min ago", agoH: "{n} h ago", agoD1: "1 day ago", agoD: "{n} days ago",
-    stNotSetUp: "not set up", stNoData: "no data", stWaiting: "waiting", stFailing: "fetch failing",
+    stNotSetUp: "not set up", stNoData: "no data", stWaiting: "waiting", stOk: "up to date", stOld: "outdated", stFailing: "fetch failing",
     stStale: "outdated, {ago}",
     display: "Display",
     arrangement: "Arrangement",
@@ -348,6 +348,7 @@ const ICONS = {
   cloud: '<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3.5 3.5 0 0 0 7 18z"/>',
   car: '<path d="M5 16h14v-4l-2.2-4.6A2 2 0 0 0 15 6H9a2 2 0 0 0-1.8 1.4L5 12z"/><path d="M5 12h14M5 16v2.5M19 16v2.5M8.5 14h.01M15.5 14h.01"/>',
   cal: '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  bin: '<path d="M5 7h14M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 10.5v6M13.5 10.5v6"/>',
   layout: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 10v9M15 10v9"/>',
   wifi: '<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a6 6 0 0 1 8 0M12 19h.01"/>',
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -1762,7 +1763,8 @@ function renderStatus() {
     const kind = src.state === "no data" || failing ? "bad" : src.state === "ok" ? "ok" : "warn";
     const text = src.state === "not set up" ? t("stNotSetUp") : src.state === "no data" ? t("stNoData")
       : src.state === "waiting" ? t("stWaiting") : failing ? t("stFailing")
-        : src.state === "stale" ? t("stStale", { ago: ago(src.last_success) }) : ago(src.last_success);
+        : !src.last_success ? t(src.state === "stale" ? "stOld" : "stOk")  // before the clock was set
+          : src.state === "stale" ? t("stStale", { ago: ago(src.last_success) }) : ago(src.last_success);
     return el("div", {}, el("b", {}, el("i", { class: "dot " + kind }), widgetName(src.name)), el("small", {}, text));
   });
   $("status").replaceChildren(el("div", { class: "card status" },

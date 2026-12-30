@@ -54,6 +54,11 @@ Config parseConfig(JsonObjectConst section, core::ConfigIssues& issues);
 
 // True if the title contains one of the words (ignoring the case of ASCII
 // letters and of ÄÖÜ).
-bool excluded(const DisplayConfig& config, std::string_view title);
+bool excluded(const std::vector<std::string>& words, std::string_view title);
+
+// The list "exclude" of a widget's section at path, in upper case; also read by
+// the garbage collection.
+std::vector<std::string> readExclude(JsonObjectConst section, const char* path,
+                                     core::ConfigIssues& issues);
 
 }  // namespace widgets::calendar

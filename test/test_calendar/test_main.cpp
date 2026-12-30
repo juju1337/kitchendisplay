@@ -835,9 +835,9 @@ void test_config_settings() {
   TEST_ASSERT_TRUE(c.display.more && c.display.location);
   TEST_ASSERT_EQUAL_size_t(2, c.display.exclude.size());
   TEST_ASSERT_EQUAL_INT(60, c.calendar.refresh_minutes);
-  TEST_ASSERT_TRUE(cal::excluded(c.display, "Geburtstag Oma"));
-  TEST_ASSERT_TRUE(cal::excluded(c.display, "MÜLLABFUHR"));
-  TEST_ASSERT_FALSE(cal::excluded(c.display, "Zahnarzt"));
+  TEST_ASSERT_TRUE(cal::excluded(c.display.exclude, "Geburtstag Oma"));
+  TEST_ASSERT_TRUE(cal::excluded(c.display.exclude, "MÜLLABFUHR"));
+  TEST_ASSERT_FALSE(cal::excluded(c.display.exclude, "Zahnarzt"));
 
   // Invalid values: a message each, the default instead.
   c = parseCalendarConfig(R"({"days": 0, "more": "ja", "refresh_minutes": 2,
