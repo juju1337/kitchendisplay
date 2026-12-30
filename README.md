@@ -42,7 +42,7 @@ profiles; also in [`case/`](case/))
    connect the display with the USB cable.
 2. Press **Install KitchenDisplay**, choose the serial port of the display and
    wait about a minute.
-3. Enter your Wi-Fi when asked (Improv). The name and password go straight
+3. Enter your Wi-Fi when asked (Improv), Ou might have to press **Install KitchenDisplay** again. The name and password go straight
    to the display and stay there.
 
 The display restarts. On a new device it opens its settings page by
