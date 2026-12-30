@@ -67,8 +67,8 @@
                   "en": "Register in the <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/start\" target=\"_blank\" rel=\"noopener\">DB API Marketplace</a>; this needs a DB customer account (as on bahn.de), which can be created on the way."
                 },
                 {
-                  "de": "„Neue Anwendung erstellen“, einen Titel eingeben (z. B. „InkTavla“), die Umleitungs-URL leer lassen. Das angezeigte „Client Secret (API Key)“ gleich kopieren – es erscheint nur dieses eine Mal.",
-                  "en": "“Create new application” (“Neue Anwendung erstellen”), enter a title (e.g. “InkTavla”), leave the redirect URL empty. Copy the “Client Secret (API Key)” shown at once – it appears only this one time."
+                  "de": "„Neue Anwendung erstellen“, einen Titel eingeben (z. B. „KitchenDisplay“), die Umleitungs-URL leer lassen. Das angezeigte „Client Secret (API Key)“ gleich kopieren – es erscheint nur dieses eine Mal.",
+                  "en": "“Create new application” (“Neue Anwendung erstellen”), enter a title (e.g. “KitchenDisplay”), leave the redirect URL empty. Copy the “Client Secret (API Key)” shown at once – it appears only this one time."
                 },
                 {
                   "de": "Bei <a href=\"https://developers.deutschebahn.com/db-api-marketplace/apis/product/open-boards\" target=\"_blank\" rel=\"noopener\">OpenBoards</a> im Nutzungsplan „Free“ auf „Abonnieren“ klicken, die Anwendung auswählen und das Abonnement bestätigen.",
@@ -204,8 +204,8 @@
       }
     ],
     "foot": {
-      "de": "Datenquelle: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. InkTavla ist ein unabhängiges Projekt; die Anfragen gehen direkt vom Display an die DB, und mit deinem Zugang gelten ihre Bedingungen für dich. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Hinweise zur Nutzung</a>",
-      "en": "Data source: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. InkTavla is an independent project; the requests go directly from the display to DB, and with your access its terms apply to you. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Notes on the use</a>"
+      "de": "Datenquelle: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. KitchenDisplay ist ein unabhängiges Projekt; die Anfragen gehen direkt vom Display an die DB, und mit deinem Zugang gelten ihre Bedingungen für dich. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Hinweise zur Nutzung</a>",
+      "en": "Data source: Deutsche Bahn AG / DB InfraGO AG – OpenBoards API. KitchenDisplay is an independent project; the requests go directly from the display to DB, and with your access its terms apply to you. <a href=\"https://github.com/Fluddel94/InkTavla/blob/main/docs/widgets/db.md#using-the-openboards-api\" target=\"_blank\" rel=\"noopener\">Notes on the use</a>"
     },
     "texts": {
       "station": {"de": "Bahnhof", "en": "Station"},
