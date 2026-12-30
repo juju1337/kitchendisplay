@@ -27,15 +27,18 @@ On the [settings page](../settings-page.md), page **Müllabfuhr** /
    and lists the bins it found with their next date.
    If your operator only offers a file for download, press **Datei
    hochladen …** / **Upload file …** below the link and choose the
-   `.ics` file. The display reads it at once and lists its
-   bins; **Speichern** / **Save** keeps them. A file does not update itself.
-   The link is greyed out until you remove the file.
+   `.ics` file; anything that is no calendar, e.g. a PDF, is refused. The
+   display reads the file at once and lists its bins; **Speichern** /
+   **Save** keeps them. A file does not update itself, and nothing is
+   fetched for it. The link is greyed out until you remove the file.
 2. **Second calendar** (optional), again a link or a file: many operators
    publish one file per year. Enter the one of the next year here as soon as
-   it is there; both are shown together.
-3. **Own bins:** for a bin without a calendar. Choose the type, a name, the date of the next collection and how
-   often it comes (every 1 to 8 weeks). The date stays valid: the display
-   counts on from it. It does not know about collections moved by holidays.
+   it is there; both are shown together, in any order. A calendar that has
+   ended does no harm: remove or replace it when you like.
+3. **Own bins:** for a bin without a calendar. Choose the type, a name,
+   the date of the next collection and how often it comes (every 1 to 8
+   weeks). The date stays valid: the display counts on from it. It does not
+   know about collections moved by holidays.
 4. Put **Müllabfuhr** / **Garbage collection** into a column (page **Widgets
    und Layout**) and save.
 
@@ -61,8 +64,8 @@ keeps it secret.
 **Names and symbols.** There is no standard for the names in these
 calendars. The column shows the title of the event up to the first comma
 ("Restmülltonne, Musterstr. 1" becomes "Restmülltonne") without a leading
-"Leerung", "Abfuhr" or "Abholung". The symbol follows from words in the name, German
-and English: general waste, organic, paper, packaging, glass and garden
+"Leerung", "Abfuhr" or "Abholung". The symbol follows from words in the
+name, German and English: general waste, organic, paper, packaging, glass and garden
 waste; colours ("Blaue Tonne") count only if no other word is known. Every
 other name gets a general symbol. An event for several bins at once
 ("Restmüll, Biotonne") shows only the first one.
@@ -70,7 +73,8 @@ other name gets a general symbol. An event for several bins at once
 **Notices** below the title:
 
 - "Kalender endet am 30.12." / "Calendar ends on 30 Dec": the known dates of
-  the calendars end within 14 days. Enter the calendar of the next year.
+  all calendars end within 14 days. Enter the calendar of the next year. If
+  only one of two different calendars ends, there is no notice.
 - "Kalender 2 prüfen" / "Check calendar 2": there is no calendar at this
   address, or it has been gone for more than 14 days. Correct the link or
   choose a file.
@@ -95,8 +99,8 @@ minutes and then every hour.
 The dates are kept on the display, so they are there again after a power
 cut and stay if a link stops working. Only when they are more than 14 days
 old the column says that the calendar cannot be reached (after one hour if
-it was never read). Kept are only the bins and their dates, neither the link nor
-the street; resetting the settings deletes them. For files and own
+it was never read). Of a link only the bins and their dates are kept this
+way, not the street; resetting the settings deletes them. For files and own
 bins the display needs Wi-Fi only for the time.
 
 ## Settings
