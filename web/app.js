@@ -1,4 +1,4 @@
-// Settings page of InkTavla (served by the display, see
+// Settings page of KitchenDisplay (served by the display, see
 // lib/core/src/core/settings_server.h). Loads the configuration, shows it
 // in forms and sends the whole configuration back when saving; the device
 // checks it with the same rules as over USB and restarts.
@@ -99,7 +99,7 @@ const TEXTS = {
     updateInstall: "Installieren",
     updateNotes: "Was ist neu?",
     updateDownloading: "Wird geladen: {p} – Display nicht ausschalten.",
-    firmwareHint: "Oder eine Datei firmware.bin hochladen (aus einem Release oder aus .pio\\build\\xiao_esp32s3_plus\\). In beiden Fällen prüft das Display, ob es eine InkTavla-Firmware ist, und startet danach neu. Startet die neue Version nicht richtig, kehrt es zur bisherigen zurück.",
+    firmwareHint: "Oder eine Datei firmware.bin hochladen (aus einem Release oder aus .pio\\build\\xiao_esp32s3_plus\\). In beiden Fällen prüft das Display, ob es eine KitchenDisplay-Firmware ist, und startet danach neu. Startet die neue Version nicht richtig, kehrt es zur bisherigen zurück.",
     firmwareChoose: "Firmware-Datei wählen …",
     firmwareUploading: "Wird übertragen: {p} % – Display nicht ausschalten.",
     firmwareFailed: "Update fehlgeschlagen: {e}. Die bisherige Firmware bleibt.",
@@ -227,7 +227,7 @@ const TEXTS = {
     updateInstall: "Install",
     updateNotes: "What's new?",
     updateDownloading: "Downloading: {p} – do not switch off the display.",
-    firmwareHint: "Or upload a file firmware.bin (from a release or from .pio\\build\\xiao_esp32s3_plus\\). Either way the display checks that it is an InkTavla firmware and then restarts. If the new version does not start properly, it goes back to the previous one.",
+    firmwareHint: "Or upload a file firmware.bin (from a release or from .pio\\build\\xiao_esp32s3_plus\\). Either way the display checks that it is an KitchenDisplay firmware and then restarts. If the new version does not start properly, it goes back to the previous one.",
     firmwareChoose: "Choose firmware file …",
     firmwareUploading: "Uploading: {p} % – do not switch off the display.",
     firmwareFailed: "Update failed: {e}. The previous firmware stays.",
@@ -369,13 +369,13 @@ function icon(name, cls) {
 }
 // Word mark: the logo of the display (band on top, two columns, the lower
 // left one filled; proportions as drawLogo() in widgets/briefing/start.cpp
-// for the cap height of the word, lines at least 2 px) and "InkTavla".
+// for the cap height of the word, lines at least 2 px) and "KitchenDisplay".
 function brand(h) {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 20 18");
   s.setAttribute("aria-hidden", "true");
   s.innerHTML = '<path fill-rule="evenodd" d="M0 0h20v18H0zM2 2v5h16V2zM11 9v7h7V9z"/>';
-  h.replaceChildren(s, "InkTavla");
+  h.replaceChildren(s, "KitchenDisplay");
 }
 document.querySelectorAll(".brand").forEach(brand);
 // --- Pages of the widgets (widget.json -> web/widgets.js) ---------------------------
@@ -1276,7 +1276,7 @@ $("uploadFile").addEventListener("change", async (e) => {
 });
 // Reasons from the display (core/firmware_writer.h, settings_server.cpp).
 const FIRMWARE_ERRORS = {
-  "not an InkTavla firmware": { de: "keine InkTavla-Firmware", en: "not an InkTavla firmware" },
+  "not an KitchenDisplay firmware": { de: "keine KitchenDisplay-Firmware", en: "not an KitchenDisplay firmware" },
   "not an ESP32-S3 firmware image": { de: "keine Firmware für den ESP32-S3", en: "not a firmware for the ESP32-S3" },
   "the image is not valid": { de: "die Datei ist beschädigt", en: "the file is damaged" },
   "the file is too large": { de: "die Datei ist zu groß", en: "the file is too large" },

@@ -1,4 +1,4 @@
-"""Builds the web installer: a static site that flashes InkTavla from the browser.
+"""Builds the web installer: a static site that flashes KitchenDisplay from the browser.
 
 The site (for GitHub Pages, see .github/workflows/pages.yml) consists of
 
@@ -122,7 +122,7 @@ def build(firmware, version, out):
     shutil.copyfile(os.path.join(ROOT, "installer", "index.html"), os.path.join(out, "index.html"))
     shutil.copyfile(firmware, os.path.join(out, "firmware-full.bin"))
     manifest = {
-        "name": "InkTavla",  # the firmware reports the same name over Improv
+        "name": "KitchenDisplay",  # the firmware reports the same name over Improv
         "version": version,
         "new_install_prompt_erase": True,
         "builds": [

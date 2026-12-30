@@ -1,6 +1,6 @@
 # Installing and updating
 
-Three ways to get InkTavla onto the display (the Seeed TRMNL 7.5" (OG) DIY
+Three ways to get KitchenDisplay onto the display (the Seeed TRMNL 7.5" (OG) DIY
 Kit, see the [README](../README.md#what-you-need)):
 
 | Way | For | Keeps Wi-Fi, calendar address and TomTom key | Keeps settings (`config.json`) |
@@ -14,10 +14,10 @@ Building from source and flashing with PlatformIO:
 
 ## Web installer
 
-**<https://fluddel94.github.io/InkTavla/>** flashes the newest release over
+**<https://juju1337.github.io/kitchendisplay/>** flashes the newest release over
 the USB cable (Web Serial) and then asks for the Wi-Fi (Improv). The page
 explains the steps; in short: connect the display, press **Install
-InkTavla**, choose its serial port, wait about a minute, enter the Wi-Fi.
+KitchenDisplay**, choose its serial port, wait about a minute, enter the Wi-Fi.
 
 - **Browsers:** Chrome, Edge or Firefox from version 151 (May 2026), on a
   computer (Windows, macOS, Linux). Firefox first asks to add a *site
@@ -34,7 +34,7 @@ InkTavla**, choose its serial port, wait about a minute, enter the Wi-Fi.
 - **Cable:** a USB-C cable that carries data, not a charging-only cable.
 - If no port is offered, hold the BOOT button on the small XIAO board while
   plugging in the cable and try again. Then press RESET after the
-  installation, *before* setting up the Wi-Fi: press "Install InkTavla"
+  installation, *before* setting up the Wi-Fi: press "Install KitchenDisplay"
   again and choose "Connect to Wi-Fi" (see
   [troubleshooting.md](troubleshooting.md#the-installer-offers-no-serial-port)).
 
@@ -65,7 +65,7 @@ InkTavla**, choose its serial port, wait about a minute, enter the Wi-Fi.
 browser, also on a phone: the file goes over Wi-Fi, not over USB.
 
 For both the button and the upload: the display checks while receiving that
-it is an InkTavla firmware for the ESP32-S3 and refuses anything else; the
+it is an KitchenDisplay firmware for the ESP32-S3 and refuses anything else; the
 running firmware stays until the new one is complete. Then the display
 restarts and the page opens again. The new firmware is only kept once it
 runs properly (30 seconds with Wi-Fi, or 10 minutes without); if it crashes

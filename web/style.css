@@ -1,4 +1,4 @@
-/* Settings page of InkTavla. System fonts only: the page is served by the
+/* Settings page of KitchenDisplay. System fonts only: the page is served by the
    display and must work without internet. Light and dark like the phone.
    Look and measures: design/einstellungsseite/README.md (outside the repo),
    "Bausteine und Maße". */
@@ -58,7 +58,7 @@ a { color: var(--accent); }
 svg.i { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Word mark: the logo (proportions as drawLogo() on the display, relative to
-   the cap height of the word) and "InkTavla" with the rule below both. */
+   the cap height of the word) and "KitchenDisplay" with the rule below both. */
 .brand { display: inline-flex; align-items: baseline; gap: 3px; margin: 0; padding-bottom: 3px; border-bottom: 2px solid; font: 600 23px/1 Georgia, "Times New Roman", serif; letter-spacing: -.01em; }
 .brand svg { flex: none; width: 20px; height: 18px; fill: currentColor; align-self: baseline; }
 .brand:focus, h1:focus { outline: none; }

@@ -47,7 +47,7 @@ in its download mode:
    the Wi-Fi setup cannot reach it. Close the window (or press "Skip"),
    then press **RESET** on the XIAO once (marked R), or unplug the cable
    and plug it in again without BOOT.
-4. Press "Install InkTavla" again, choose the port and pick "Connect to
+4. Press "Install KitchenDisplay" again, choose the port and pick "Connect to
    Wi-Fi" to set up the Wi-Fi; do not install again.
 
 The web installer shows the same steps.
@@ -124,7 +124,7 @@ never in the system log. What to check on that router or access point:
 ## Reporting a problem
 
 Open an issue on GitHub:
-<https://github.com/Fluddel94/InkTavla/issues/new/choose>. Please give the
+<https://github.com/juju1337/kitchendisplay/issues/new/choose>. Please give the
 firmware version (settings page, page *Firmware*, or the system page on
 KEY2), the layout and what you expected, and add the lines of the
 [system log](system-log.md) around the time it happened.
