@@ -19,6 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in time that a calendar ends, and the band names the bins in the evening
   before and in the morning. Based on the widget by
   [juju1337](https://github.com/juju1337/kitchendisplay).
+- Second design of the band: **large clock**. The time is almost five times
+  as high as before, with the date and the weather next to it and the
+  sentence in two lines below. To be chosen on the page *Widgets und Layout*
+  (`layout.band`: `"large_clock"`); without it the band looks as before.
+
+### Changed
+
+- The band leaves out less: when much comes together, it now has terse forms
+  such as "Ab 14 Uhr Regen." or "A99: +9 min." before a part is dropped or
+  the title of an event is cut. Sentences that fitted completely before stay
+  as they were.
 
 ### Fixed
 

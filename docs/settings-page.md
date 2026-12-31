@@ -80,7 +80,8 @@ turns its part of the band sentence on or off (on by default, the calendar off).
   shows the widget's name, the service its data come from (MVG,
   OpenBoards, Open-Meteo, TomTom, iCal) and its width; the list names the
   service after the name unless the name says it already ("Wetter ·
-  Open-Meteo"); below that the language, the full refresh and the dotted
+  Open-Meteo"); below that the design of the band (classic or large clock;
+  the sketch shows it), the language, the full refresh and the dotted
   lines between the columns. Every widget is offered once; choosing one
   that is in another place already swaps the two, if it fits there.
   Switching to band + 2 keeps the wide place and the first other one;

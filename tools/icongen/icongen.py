@@ -80,6 +80,8 @@ TIGHT_SIZES = [(44, 3.0), (30, 2.4)]
 BAND_W, BAND_H = 156, 132
 BAND_SYMBOL = 124  # size of the weather symbols in the box
 BAND_STROKE = 8
+# Height of the weather pictures next to the large clock.
+CLOCK_H = 72
 
 
 def mask(size, painter):
@@ -398,6 +400,50 @@ def band(kind):
     return img
 
 
+def largest(draw, max_w, max_h):
+    """The drawing draw(n) without its border, at the largest n that fits."""
+    best = None
+    for n in range(40, 130):
+        img = draw(n)
+        img = img.crop(img.getbbox())
+        if img.width <= max_w and img.height <= max_h:
+            best = img
+    return best
+
+
+def clock_picture(kind):
+    """Weather picture next to the large clock: at most CLOCK_H high, without
+    a border. The umbrella keeps its size, so the drops fall beside it."""
+    left = {"rain": ((21, 0), (7, 14)), "rain_heavy": ((23, 0), (8, 7), (9, 28))}
+    if kind == "rain_light" or kind in left:
+        w = 112
+        img = Image.new("1", (w, CLOCK_H), 0)
+        open_umbrella = umbrella(74)
+        open_umbrella = open_umbrella.crop(open_umbrella.getbbox())
+        img.paste(1, ((w - open_umbrella.width) // 2, CLOCK_H - open_umbrella.height),
+                  open_umbrella)
+        one = drop(16)
+        one = one.crop(one.getbbox())
+        # Light rain: two drops, not symmetrical.
+        places = ((20, 1), (w - 8 - one.width, 17)) if kind == "rain_light" else \
+            left[kind] + tuple((w - x - one.width, y) for x, y in left[kind])
+        for x, y in places:
+            img.paste(1, (x, y), one)
+        return img.crop(img.getbbox())
+    if kind in ("wind_sock", "storm_rain", "snow_wind", "snow_heavy"):
+        img = band(kind)
+        img = img.crop(img.getbbox())
+        scale = min(CLOCK_H / img.height, 100 / img.width)
+        size = (round(img.width * scale), round(img.height * scale))
+        return img.convert("L").resize(size, Image.LANCZOS).point(
+            lambda v: 255 if v > 105 else 0).convert("1")
+    if kind == "snow":
+        return largest(lambda n: snowflake(n, 5.2), 104, CLOCK_H)
+    if kind == "cloud":
+        return largest(lambda n: weather(kind, n, 6), 88, CLOCK_H)
+    return largest(lambda n: weather(kind, n, 5.5), 104, 64 if kind == "moon" else CLOCK_H)
+
+
 def calendar_icon(size):
     """Small calendar sheet with two rings (all-day events)."""
     def painter(d, n):
@@ -534,6 +580,12 @@ def main():
         name = f"kBand{kind.title().replace('_', '')}"
         lines += array(name, band(kind)) + [""]
         band_table.append((enum, name))
+    clock_table = []
+    for enum, kind in WEATHER + BAND_EXTRA:
+        name = f"kClock{kind.title().replace('_', '')}"
+        img = clock_picture(kind)
+        lines += array(name, img) + [""]
+        clock_table.append((enum, img.width, img.height, name))
     lines += ["}  // namespace", "", "const WeatherIconEntry kWeatherIcons[] = {"]
     for enum, size, name in table:
         lines.append(f"    {{WeatherIcon::{enum}, {{{size}, {size}, {name}}}}},")
@@ -544,6 +596,11 @@ def main():
     lines += [
         "};",
         f"const size_t kBandIconCount = {len(band_table)};",
+        "",
+        "const WeatherIconEntry kClockIcons[] = {",
+        *(f"    {{WeatherIcon::{enum}, {{{w}, {h}, {name}}}}}," for enum, w, h, name in clock_table),
+        "};",
+        f"const size_t kClockIconCount = {len(clock_table)};",
         "",
         "const Icon kCalendarIcon = {15, 15, kCalendar15};",
         "const Icon kPinIcon = {16, 16, kPin16};",
@@ -556,7 +613,8 @@ def main():
     ]
     OUT.write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"{OUT.relative_to(ROOT)}: {len(table)} weather symbols, {len(band_table)} band "
-          "pictures, calendar, pin, station, car, train")
+          f"pictures, {len(clock_table)} next to the large clock, calendar, pin, station, car, "
+          "train")
     return 0
 
 

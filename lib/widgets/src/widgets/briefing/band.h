@@ -5,6 +5,10 @@
 // weather picture with the temperature of now ("8°") on the right, the
 // rule below.
 //
+// With the large clock (ui::BandDesign::kLargeClock) the first row shows the
+// clock, the date and the weather next to each other and the sentence runs
+// over the full width in two lines. Everything else is the same.
+//
 // The band always shows the clock; parts whose source has no fresh data are
 // left out. A lost connection (after the grace period) is shown with a
 // struck-through Wi-Fi symbol after the time and first in the sentence. The
@@ -48,11 +52,20 @@ inline constexpr int kRuleY = 204;
 // screen), in spaced capitals.
 const ui::Font& headerFont();
 
-// The sentence: Fraunces 38, up to three lines with 44 px between
-// baselines; never a smaller size (2026-11-24).
-inline constexpr int kSentenceLines = 3;
+// The sentence: Fraunces 38 with 44 px between baselines; never a smaller
+// size (2026-11-24).
+inline constexpr int kSentenceStep = 44;
+// The room for the sentence.
+struct SentenceBox {
+  int width;
+  int lines;
+  int baseline;  // of the first line
+};
+inline constexpr SentenceBox kClassicSentence = {kSentenceWidth, 3, 82};
+inline constexpr SentenceBox kLargeClockSentence = {ui::kScreenWidth - ui::kMargin - kSentenceX, 2,
+                                                    142};
 // How full the sentence should be (2026-11-24): the width of the whole
-// sentence in Fraunces 38 against the width of its three lines. At least
+// sentence in Fraunces 38 against the width of all its lines. At least
 // half; about two thirds is nice, but only a wish: within the range
 // up to kSentenceFillMaxPercent the rank decides, so the parts keep their
 // longer forms as long as the band does not look crammed.
@@ -63,25 +76,27 @@ struct SentenceLayout {
   std::vector<std::string> lines;
 };
 
-// Fill of a sentence in percent of three lines (its width in Fraunces 38).
+// Fill of a sentence in percent of the three lines of the classic band (its
+// width in Fraunces 38).
 int sentenceFill(const std::string& sentence);
 
-// The sentence from the greeting and the parts (ordered by rank) in three
-// lines (2026-11-24): of all combinations of the forms of the parts (see
+// The sentence from the greeting and the parts (ordered by rank) in the
+// lines of the box (2026-11-24): of all combinations of the forms of the parts (see
 // partForms()) that fit and whose fill is in the range
 // kSentenceFillMinPercent..kSentenceFillMaxPercent, the one with the longer
 // forms of the higher ranks (so the event gets shorter first, then the
 // jam, the cancellation, the weather and the notice); if none is in the range, the one
 // that reaches half and goes least beyond the range, else (all below half)
 // the longest. The order of the
-// parts stays. A title cut with "…" (Part::cut) is only used if nothing
-// fits without it. Only if even the shortest forms do not fit, the greeting is
-// left out, then the part of the lowest rank (the greeting comes back if it
-// fits). Without parts the greeting stands alone. As a last resort the most
+// parts stays. If nothing fits, the greeting is left out; then the terse forms
+// (Part::terse) help, first with the greeting again; then a title cut with "…"
+// (Part::cut). Only if even that does not fit, the part of the lowest rank is
+// left out, and all of it starts again with the others. Without parts the
+// greeting stands alone. As a last resort the most
 // important part alone is shortened with "…". *text (if given) is set to
 // the sentence used.
 SentenceLayout layoutParts(const std::string& greeting, const std::vector<Part>& parts,
-                           std::string* text = nullptr);
+                           std::string* text = nullptr, const SentenceBox& box = kClassicSentence);
 
 // Data of the band.
 struct BandData {
@@ -113,7 +128,8 @@ std::string bandSentence(const DrawContext& context, const BandData& data);
 void drawHeaderLine(ui::Canvas& canvas, const DrawContext& context);
 
 // Draws the band (see above) into a canvas of 800 x 205.
-void drawBand(ui::Canvas& canvas, const DrawContext& context, const BandData& data);
+void drawBand(ui::Canvas& canvas, const DrawContext& context, const BandData& data,
+              ui::BandDesign design = ui::BandDesign::kClassic);
 
 // A source the band reads: its updates are named when they fail, its part
 // is in the sentence if `sentence` ("widgets.<id>.band") is on.
@@ -128,8 +144,9 @@ class BandView : public View {
   // first (the order of the notice on failed updates); weather (may be
   // nullptr) also gives the picture. Without it only the greeting and the
   // other parts, and a placeholder instead of the picture.
-  BandView(const weather::WeatherSource* weather, std::vector<BandSource> sources)
-      : weather_(weather), sources_(std::move(sources)) {}
+  BandView(const weather::WeatherSource* weather, std::vector<BandSource> sources,
+           ui::BandDesign design = ui::BandDesign::kClassic)
+      : weather_(weather), sources_(std::move(sources)), design_(design) {}
 
   std::vector<const DataSource*> sources() const override;
   bool handlesStates() const override { return true; }
@@ -139,6 +156,7 @@ class BandView : public View {
  private:
   const weather::WeatherSource* weather_;
   std::vector<BandSource> sources_;
+  ui::BandDesign design_;
 };
 
 }  // namespace widgets::briefing

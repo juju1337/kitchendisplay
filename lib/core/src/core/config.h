@@ -48,6 +48,8 @@ struct CoreConfig {
   int wide = -1;
   // Dotted lines between the columns ("dividers": false turns them off).
   bool dividers = true;
+  // The band with the large clock ("layout.band": "large_clock").
+  bool large_clock = false;
 
   CoreConfig();
 };

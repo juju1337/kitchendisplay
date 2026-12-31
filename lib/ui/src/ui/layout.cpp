@@ -36,11 +36,14 @@ Layout screenLayout(const LayoutOptions& options) {
   // Band; the rule at y 204 is drawn by the band's view.
   l.header = {0, 0, kScreenWidth, kBriefingBandHeight};
   // The header line (date, clock) changes every minute; the weather picture
-  // on the right reaches into its height.
-  l.header_areas = {
-      {0, 0, kBriefingClockAreaWidth, kBriefingHeaderHeight},
-      {kBriefingClockAreaWidth, 0, kScreenWidth - kBriefingClockAreaWidth, kBriefingHeaderHeight},
-      {0, kBriefingHeaderHeight, kScreenWidth, kBriefingBandHeight - kBriefingHeaderHeight}};
+  // on the right reaches into its height. With the large clock only the clock
+  // itself changes every minute.
+  const bool large = options.band == BandDesign::kLargeClock;
+  const int clock_w = large ? kLargeClockAreaWidth : kBriefingClockAreaWidth;
+  const int header_h = large ? kLargeClockHeaderHeight : kBriefingHeaderHeight;
+  l.header_areas = {{0, 0, clock_w, header_h},
+                    {clock_w, 0, kScreenWidth - clock_w, header_h},
+                    {0, header_h, kScreenWidth, kBriefingBandHeight - header_h}};
   const int top = kBriefingBandHeight;
   const int h = kScreenHeight - top;
   const int content_h = kBriefingContentBottom - top;

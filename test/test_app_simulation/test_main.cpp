@@ -808,6 +808,25 @@ void test_band_plus_two_refreshes_its_halves() {
   TEST_ASSERT_FALSE(contains(areas, 553, 205));
 }
 
+// The band with the large clock ("layout.band"): the same screen, and the
+// minute only refreshes the clock itself.
+void test_large_clock() {
+  std::string config = kBriefingConfig;
+  config.replace(config.find('{'), 1, R"({"layout": {"band": "large_clock"},)");
+  Rig rig(config.c_str(), "briefing", true, kBriefingMorning);
+  rig.weather.fixture = "muenchen_20261022.json";
+  TEST_ASSERT_EQUAL_size_t(0, rig.issues.size());
+  rig.app.controller().setNetworkConnected(true);
+  rig.runUntil(0);
+  checkPanel(rig.display, "sim_large_clock");
+  rig.runUntil(11000);
+  const hal::PngDisplay::Update& u = rig.display.updates().back();
+  TEST_ASSERT_TRUE(u.mode == hal::Refresh::kPartial);
+  TEST_ASSERT_TRUE(contains(u.regions, 0, 0));
+  TEST_ASSERT_FALSE(contains(u.regions, ui::kLargeClockAreaWidth, 0));
+  TEST_ASSERT_FALSE(contains(u.regions, 0, ui::kLargeClockHeaderHeight));
+}
+
 // The band switch of the weather ("widgets.weather.band").
 void test_band_switch_of_the_weather() {
   // Off and in a column: the column and the picture stay, the sentence
@@ -986,6 +1005,7 @@ int main() {
   RUN_TEST(test_calendar_address_wrong);
   RUN_TEST(test_briefing_layouts);
   RUN_TEST(test_band_plus_two_refreshes_its_halves);
+  RUN_TEST(test_large_clock);
   RUN_TEST(test_band_switch_of_the_weather);
   RUN_TEST(test_band_switch_is_checked);
   RUN_TEST(test_band_switch_defaults);

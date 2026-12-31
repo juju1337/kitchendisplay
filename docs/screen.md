@@ -86,8 +86,19 @@ steps M and L follow from them (S stays 214 px).
 ## The band
 
 At the top a band with the date and time, a sentence and a weather picture
-with the temperature of now ("Jetzt 8°"); below two or three columns without frames
-that are filled down to the bottom edge. The sentence follows fixed rules
+with the temperature of now ("8°"); below two or three columns without frames
+that are filled down to the bottom edge. There are two designs of the band
+(page *Widgets und Layout* or `layout.band`): **classic** with the date and
+the time in one small line and a large weather picture, and **large clock**
+with the clock, the date and the weather in one row and the sentence over
+the full width below it. Both say the same by the same rules; the large
+clock leaves two lines for the sentence instead of three. While the settings
+page is open, its notice takes the place of the band in both designs, with
+the date and the time in the small line.
+
+<p align="center"><img alt="The band with the large clock" src="../test/fixtures/ui/sim_large_clock.png" width="600"></p>
+
+The sentence follows fixed rules
 (no AI): a greeting by the time of day ("Ruhige Nacht" until 04:00, "Guten
 Morgen" until 11:00, "Guten Tag" until 18:00, then "Guten Abend"), then
 
@@ -195,11 +206,13 @@ Disruption messages are not part of the sentence; they are shown in their
 column. The parts stand side by side in this order (their rank: the weather
 first, as it concerns everyone; only a notice about the display itself comes
 before it); the sentence has at
-most three lines in Fraunces 38 (never a smaller size).
+most three lines in Fraunces 38 (never a smaller size), two with the large
+clock.
 
-**Length of the sentence.** Every part comes in up to three forms, and the
+**Length of the sentence.** Every part comes in up to three usual forms
+(and a terse one, see below), and the
 band picks them so that the sentence fills at least half and at most about
-85 % of its three lines (the width of the whole sentence in Fraunces 38):
+85 % of its lines (the width of the whole sentence in Fraunces 38):
 if only one widget has something to say, it tells more; if several do,
 they get shorter. Of the combinations that fit within that range, the
 higher rank keeps the longer form, so the event gets shorter first, then
@@ -214,16 +227,27 @@ below half, the longest.
 | Jam | "9 Minuten Stau auf der A99." | "9 min Stau auf der A99." | "A99: 9 min Stau." (none without the road); closure "Sperrung auf der A99, 9 Minuten Stau." / "Sperrung auf der A99." / "A99 gesperrt.", "Sperrung." |
 | Weather | a look ahead: in the morning "Am Abend noch 9°.", in the afternoon the sentence about tomorrow ("Morgen ebenso, bis 8°." if it would say the same weather as today's), in the evening "Heute Nacht bis 2°." | as above | without the temperature ("Heute wird es sonnig."); a storm stays |
 | Garbage collection | – | "Morgen wird die Biotonne geleert." | "Morgen: Biotonne." |
-| Event | "…, danach um 14:00 Elternabend." (next event with a time of the same day) | "Um 09:30 Zahnarzt." | "09:30 Zahnarzt.", "Morgen 08:00 Zahnarzt.", "Heute: Geburtstag Oma.", title shortened with "…" |
+| Event | "…, danach um 14:00 Elternabend." (next event with a time of the same day) | "Um 09:30 Zahnarzt." | "09:30 Zahnarzt.", "Morgen 08:00 Zahnarzt.", "Heute: Geburtstag Oma." |
 
 English in the same way ("S2 at 07:54 cancelled.", "Still 9° in the
 evening.", "Down to 2° tonight.", "…, then Elternabend at 14:00.", "A 9-minute
-delay on the A99.", "A99: 9 min delay.", "Road closed on the A99."). Only if
-even the shorter forms of all parts do not fit, the greeting is left out,
-then the part of the lowest rank (the event first, then the garbage
-collection, a jam and a cancellation). This happens only
-when much comes together, e.g. no Wi-Fi, a cancellation, a storm and an
-event. With nothing else to say the greeting names the weekday: "Guten
+delay on the A99.", "A99: 9 min delay.", "Road closed on the A99.").
+
+If even the shorter forms of all parts do not fit, the band goes on step by
+step until they do:
+
+1. The greeting is left out.
+2. **Terse forms** help out, first with the greeting again: "Ab 14 Uhr
+   Regen.", "Morgen bewölkt, bis 9°.", "Sturmböen.", "S2 um 07:54
+   entfällt.", "A99: +9 min.", "Morgen Bio- und Papiertonne.", "Stand
+   07:12." ("Rain from 14:00.", "Cloudy tomorrow, up to 9°." and so on).
+   They are only used here, so with enough room the fuller sentences stay.
+3. The title of the event is shortened with "…".
+4. The part of the lowest rank is left out (the event first, then the garbage
+   collection, a jam and a cancellation), and all of it starts again with
+   the others.
+
+With nothing else to say the greeting names the weekday: "Guten
 Morgen und einen schönen Dienstag.", "Noch einen schönen Dienstag.",
 "Einen schönen Dienstagabend." ("Good morning, have a nice Tuesday.",
 "Have a nice Tuesday evening."); at night only "Ruhige Nacht." ("Have a

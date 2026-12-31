@@ -62,6 +62,7 @@ const TEXTS = {
     fullRefresh: "Voll-Refresh alle",
     fullRefreshHint: "Voll-Refresh: Das ganze Bild blinkt einmal und entfernt Geisterbilder.",
     dividers: "Gepunktete Linien zwischen den Spalten",
+    bandDesign: "Design des Bands", bandClassic: "Klassisch", bandLargeClock: "Große Uhr",
     wifi: "WLAN",
     wifiConnected: "Verbunden mit",
     signal: "Signal",
@@ -190,6 +191,7 @@ const TEXTS = {
     fullRefresh: "Full refresh every",
     fullRefreshHint: "Full refresh: the whole picture flashes once and removes ghosting.",
     dividers: "Dotted lines between the columns",
+    bandDesign: "Design of the band", bandClassic: "Classic", bandLargeClock: "Large clock",
     wifi: "Wi-Fi",
     wifiConnected: "Connected to",
     signal: "Signal",
@@ -985,6 +987,7 @@ function fillDisplay() {
   // column, otherwise the first - the same rule as on the display.
   const need = slotIds.findIndex((id) => widgetInfo(id) && STEPS.indexOf(widgetInfo(id).min) >= 1);
   wideAt = Number.isInteger(layout.wide) && layout.wide >= 1 && layout.wide <= slotIds.length ? layout.wide - 1 : Math.max(need, 0);
+  segSet($("bandDesign"), layout.band === "large_clock" ? "large_clock" : "classic");
   renderLayout();
   $("language").value = config.language === "en" ? "en" : "de";
   const refresh = (config.display && config.display.full_refresh_minutes) || 360;
@@ -1033,8 +1036,8 @@ function sketchColumns(steps, content) {
 function bandSketch() {
   const l = $("language").value === "en" ? "en" : "de", x = (key) => TEXTS[l][key];
   const loc = l === "en" ? "en-GB" : "de-DE", now = new Date(), h = now.getHours();
-  const date = now.toLocaleDateString(loc, { weekday: "long" }) + ", " + now.getDate() + (l === "en" ? " " : ". ") +
-    now.toLocaleDateString(loc, { month: "long" }) + " · " + hhmm(now);
+  const weekday = now.toLocaleDateString(loc, { weekday: "long" });
+  const date = now.getDate() + (l === "en" ? " " : ". ") + now.toLocaleDateString(loc, { month: "long" });
   const has = (id) => slotIds.includes(id), on = (id) => !!widgetInfo(id) && widgetInfo(id).band && $("band-" + id).checked;
   const greeting = h < 11 ? "exMorning" : h < 18 ? "exDay" : "exEvening";
   const parts = S.widgets.filter((w) => PAGES[w.id] && on(w.id) && (has(w.id) || w.band_alone))
@@ -1042,11 +1045,16 @@ function bandSketch() {
   const form = parts.length === 1 ? "alone" : parts.length === 2 ? "pair" : "many";
   const sentence = parts.length
     ? [x(greeting), ...parts.map((p) => x(p[form]))]
-    : [x(greeting + "Alone").replace("{day}", now.toLocaleDateString(loc, { weekday: "long" }))];
+    : [x(greeting + "Alone").replace("{day}", weekday)];
   const none = !S.widgets.some((w) => w.band_alone && PAGES[w.id] && !needsSetup(PAGES[w.id]));
-  return el("div", { class: "band" + (none ? " none" : ""), "aria-hidden": "true" },
-    el("div", {}, el("small", {}, date), el("p", {}, sentence.join(" "))),
-    el("div", { class: "bw" }, icon("cloud"), el("span", {}, none ? "–°" : "6°")));
+  const large = segValue($("bandDesign")) === "large_clock";
+  const text = el("p", {}, sentence.join(" ")), temperature = el("span", {}, none ? "–°" : "6°");
+  return el("div", { class: "band" + (large ? " large" : "") + (none ? " none" : ""), "aria-hidden": "true" },
+    large
+      ? [el("div", { class: "row1" }, el("b", {}, hhmm(now)), el("small", {}, weekday, el("br"), date),
+          temperature, icon("cloud")), text]
+      : [el("div", {}, el("small", {}, weekday + ", " + date + " · " + hhmm(now)), text),
+          el("div", { class: "bw" }, icon("cloud"), temperature)]);
 }
 function renderLayout() {
   $("layouts").replaceChildren(...S.layouts.map((l) => {
@@ -1119,6 +1127,10 @@ function chooseLayout(n) {
   layoutChanged();
 }
 $("language").addEventListener("change", renderLayout);
+$("bandDesign").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (b) { segSet($("bandDesign"), b.dataset.v); layoutChanged(); }
+});
 function layoutChanged() {
   renderLayout();
   setDirty(true);
@@ -1452,6 +1464,7 @@ function buildConfig() {
   c.layout.slots = slotIds.slice();
   if (slotIds.length === 3) c.layout.wide = wideAt + 1; else delete c.layout.wide;
   if ($("dividers").checked) delete c.layout.dividers; else c.layout.dividers = false;
+  if (segValue($("bandDesign")) === "large_clock") c.layout.band = "large_clock"; else delete c.layout.band;
   c.language = $("language").value;
   c.display = c.display || {};
   c.display.full_refresh_minutes = Number($("fullRefresh").value);

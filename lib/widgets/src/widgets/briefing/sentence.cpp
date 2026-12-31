@@ -465,6 +465,13 @@ std::string withSlippery(std::string sentence, bool de) {
   return sentence + (de ? " – es kann glatt werden." : " – it may be slippery.");
 }
 
+// The same for the terse form ("Ab 14 Uhr Schnee, Glätte möglich.").
+std::string terseIce(std::string sentence, bool slippery, bool de) {
+  if (slippery)
+    sentence.replace(sentence.size() - 1, 1, de ? ", Glätte möglich." : ", may be icy.");
+  return sentence;
+}
+
 // Ice: only if an hour of first..last of the day of
 // day_time is wet (kRainPercent, or kRainHourMm of precipitation) at
 // kSlipperyDegrees or below, as shown. The same for rain, sleet, snow and
@@ -521,11 +528,27 @@ struct Outlook {
   }
 };
 
+// The terse forms used in more than one time of day.
+const char* rainUntil(bool thunder, bool de) {
+  if (thunder) return de ? "Gewitter bis {until}." : "Thunderstorms until {until}.";
+  return de ? "Regen bis {until}." : "Rain until {until}.";
+}
+
+const char* rainFrom(bool thunder, bool de) {
+  if (thunder) return de ? "Ab {from} Gewitter." : "Thunderstorms from {from}.";
+  return de ? "Ab {from} Regen." : "Rain from {from}.";
+}
+
+const char* maybeRain(int from, bool de) {
+  if (from < 0) return de ? "Vielleicht {what}." : "Maybe {what}.";
+  return de ? "Ab {from} vielleicht {what}." : "Maybe {what} from {from}.";
+}
+
 // --- The three times of day -------------------------------------------------------
 
 // Before 11 h: the whole day.
 void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::Language lang,
-             std::string& full, std::string& shorter) {
+             std::string& full, std::string& shorter, std::string& terse) {
   const bool de = lang == ui::Language::kGerman;
   const weather::Day* today = dayAt(f, now_s, 0);
   if (today == nullptr) return;
@@ -546,11 +569,16 @@ void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::L
       const std::string sentence = fill(text, v);
       return slippery ? withSlippery(sentence, de) : sentence;
     };
+    const auto terseSentence = [&](const char* text) {
+      return terseIce(fill(text, v), slippery, de);
+    };
     if (r.kind == Kind::kSnow) {
       const std::string main =
           r.from < 0 ? (de ? "Heute schneit es, um {at}°." : "Snow today, around {at}°.")
                      : (de ? "Ab {from} schneit es, um {at}°." : "Snow from {from}, around {at}°.");
       full = shorter = weatherSentence(main);
+      terse = terseSentence(r.from < 0 ? (de ? "Heute Schnee." : "Snow today.")
+                                       : (de ? "Ab {from} Schnee." : "Snow from {from}."));
       return;
     }
     const bool thunder = r.kind == Kind::kThunder;
@@ -560,6 +588,8 @@ void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::L
                            : "Thunderstorms all day – take an umbrella.")
                      : (de ? "Heute regnet es den ganzen Tag – Schirm mit."
                            : "Rain all day – take an umbrella.");
+      terse = terseSentence(thunder ? (de ? "Heute Gewitter." : "Thunderstorms all day.")
+                                    : (de ? "Heute ganztags Regen." : "Rain all day."));
       join(full, shorter, weatherSentence(main),
            fill(de ? "Höchstens {hi}°." : "At most {hi}°.", v));
       return;
@@ -569,11 +599,13 @@ void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::L
                            : "Thunderstorms until about {until} – take an umbrella.")
                      : (de ? "Es regnet bis etwa {until} – Schirm mit."
                            : "Rain until about {until} – take an umbrella.");
+      terse = terseSentence(rainUntil(thunder, de));
     } else {
       main = thunder ? (de ? "Ab {from} Gewitter – Schirm mit."
                            : "Thunderstorms from {from} – take an umbrella.")
                      : (de ? "Erst trocken, ab {from} Regen – Schirm mit."
                            : "Dry at first, rain from {from} – take an umbrella.");
+      terse = terseSentence(rainFrom(thunder, de));
     }
     join(full, shorter, weatherSentence(main), hi_text);
     return;
@@ -585,10 +617,12 @@ void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::L
         std::string(skyStart(sky, lang)) +
         (r.from < 0 ? (de ? ", vielleicht {what}." : ", maybe {what}.")
                     : (de ? ", ab {from} vielleicht {what}." : ", maybe {what} from {from}."));
+    terse = fill(maybeRain(r.from, de), v);
     join(full, shorter, fill(main, v), hi_text);
     return;
   }
   v.what = de ? skyWord(sky, lang) : capitalized(skyWord(sky, lang));
+  terse = fill(de ? "Heute {what}, bis\u00a0{hi}°." : "{what} today, up to\u00a0{hi}°.", v);
   const Wording& w = choose(dryDay(sky, hot), now_s, Greeting::kMorning);
   full = fill(pick(w.full, lang), v);
   shorter = fill(pick(w.shorter, lang), v);
@@ -598,7 +632,8 @@ void morning(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::L
 // The sky is the one of the band picture: the rest of the daylight hours, or
 // after sunset the weather of now ("Ein klarer, trockener Abend").
 void afternoon(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui::Language lang,
-               std::string& full, std::string& shorter, Outlook* outlook = nullptr) {
+               std::string& full, std::string& shorter, std::string& terse,
+               Outlook* outlook = nullptr) {
   const bool de = lang == ui::Language::kGerman;
   const weather::Day* today = dayAt(f, now_s, 0);
   if (today == nullptr) return;
@@ -624,27 +659,37 @@ void afternoon(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui:
       const std::string sentence = fill(text, v);
       return slippery ? withSlippery(sentence, de) : sentence;
     };
+    const auto terseSentence = [&](const char* text) {
+      return terseIce(fill(text, v), slippery, de);
+    };
+    const bool thunder = r.kind == Kind::kThunder;
     std::string main;
     if (r.kind == Kind::kSnow) {
       main = r.from < 0 ? (de ? "Es schneit." : "It is snowing.")
                         : (de ? "Ab {from} schneit es." : "Snow from {from}.");
+      terse = terseSentence(r.from < 0 ? (de ? "Es schneit." : "It is snowing.")
+                                       : (de ? "Ab {from} Schnee." : "Snow from {from}."));
     } else if (r.from < 0) {
       if (r.until < 0 || r.until >= 22) {
-        main = r.kind == Kind::kThunder ? (de ? "Immer wieder Gewitter – Schirm mit."
-                                              : "Thunderstorms on and off – take an umbrella.")
-                                        : (de ? "Der Regen hält an – Schirm mit."
-                                              : "Rain for the rest of the day – take an umbrella.");
+        main = thunder ? (de ? "Immer wieder Gewitter – Schirm mit."
+                             : "Thunderstorms on and off – take an umbrella.")
+                       : (de ? "Der Regen hält an – Schirm mit."
+                             : "Rain for the rest of the day – take an umbrella.");
+        terse = terseSentence(thunder ? (de ? "Weitere Gewitter." : "More thunderstorms.")
+                                      : (de ? "Weiter Regen." : "More rain."));
       } else {
-        main = r.kind == Kind::kThunder ? (de ? "Gewitter bis etwa {until}, danach trocken."
-                                              : "Thunderstorms until about {until}, then dry.")
-                                        : (de ? "Es regnet noch bis etwa {until}, danach trocken."
-                                              : "Rain until about {until}, then dry.");
+        main = thunder ? (de ? "Gewitter bis etwa {until}, danach trocken."
+                             : "Thunderstorms until about {until}, then dry.")
+                       : (de ? "Es regnet noch bis etwa {until}, danach trocken."
+                             : "Rain until about {until}, then dry.");
+        terse = terseSentence(rainUntil(thunder, de));
       }
     } else {
-      main = r.kind == Kind::kThunder ? (de ? "Ab {from} Gewitter – Schirm mit."
-                                            : "Thunderstorms from {from} – take an umbrella.")
-                                      : (de ? "Ab {from} regnet es – Schirm mit."
-                                            : "Rain from {from} – take an umbrella.");
+      main = thunder ? (de ? "Ab {from} Gewitter – Schirm mit."
+                           : "Thunderstorms from {from} – take an umbrella.")
+                     : (de ? "Ab {from} regnet es – Schirm mit."
+                           : "Rain from {from} – take an umbrella.");
+      terse = terseSentence(rainFrom(thunder, de));
     }
     join(full, shorter, weatherSentence(main), eve_text);
     return;
@@ -652,10 +697,7 @@ void afternoon(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui:
   if (r.level == Wet::kMaybe) {
     if (outlook != nullptr) *outlook = {Outlook::kMaybe, static_cast<int>(r.kind)};
     v.what = precipitationWord(r.kind, lang);
-    const std::string main =
-        r.from < 0 ? (de ? "Vielleicht {what}." : "Maybe {what}.")
-                   : (de ? "Ab {from} vielleicht {what}." : "Maybe {what} from {from}.");
-    join(full, shorter, capitalized(fill(main, v)), eve_text);
+    join(full, shorter, fill(maybeRain(r.from, de), v), eve_text);
     return;
   }
   const Sky sky = skyOf(sky_now);
@@ -663,6 +705,14 @@ void afternoon(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui:
   const Wording& w = !f.current.day ? choose(dryEvening(sky), now_s, Greeting::kDay)
                      : late         ? dryLateDay(sky)
                                     : choose(dryAfternoon(sky), now_s, Greeting::kDay);
+  v.what = skyWord(sky, lang);
+  if (f.current.day) {
+    terse = fill(de ? "Weiter {what}." : "Still {what}.", v);
+  } else {
+    if (sky == Sky::kClear) v.what = de ? "klar" : "clear";
+    terse = capitalized(
+        fill(sky == Sky::kFog ? "{what}." : (de ? "{what} und trocken." : "{what} and dry."), v));
+  }
   full = fill(pick(evening ? w.full : w.shorter, lang), v);
   shorter = fill(pick(w.shorter, lang), v);
 }
@@ -670,7 +720,8 @@ void afternoon(const Forecast& f, int64_t now_s, const core::LocalTime& now, ui:
 // From eveningStartHour(): tomorrow. The weather word is the daily code (the
 // symbol of the weather column); the hours give the times.
 void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& full,
-              std::string& shorter, std::string& shortest, Outlook* outlook = nullptr) {
+              std::string& shorter, std::string& shortest, std::string& terse,
+              Outlook* outlook = nullptr) {
   const bool de = lang == ui::Language::kGerman;
   const weather::Day* today = dayAt(f, now_s, 0);
   const weather::Day* next = dayAt(f, now_s, 1);
@@ -697,6 +748,9 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
       const std::string sentence = fill(text, v);
       return slippery ? withSlippery(sentence, de) : sentence;
     };
+    const auto terseSentence = [&](const char* text) {
+      return terseIce(fill(text, v), slippery, de);
+    };
     const int snow_from = r.kind == Kind::kSnow ? snowAfterRain(f, day, 6, 22) : -1;
     if (outlook != nullptr && snow_from < 0) {
       *outlook = {Outlook::kLikely, static_cast<int>(r.kind), slippery};
@@ -722,13 +776,15 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
                                             : "Rain tomorrow from {from}, snow from {until}.");
       s.from = v.from;
       shortest = fill(compact, s);
+      terse = terseIce(shortest, slippery, de);
       if (slippery) shortest = withSlippery(shortest, de);
       return;
     }
     if (r.kind == Kind::kSnow) {
-      const std::string main =
-          r.from < 0 ? (de ? "Morgen früh Schnee." : "Snow tomorrow morning.")
-                     : (de ? "Morgen ab {from} Schnee." : "Snow tomorrow from {from}.");
+      const char* main = r.from < 0
+                             ? (de ? "Morgen früh Schnee." : "Snow tomorrow morning.")
+                             : (de ? "Morgen ab {from} Schnee." : "Snow tomorrow from {from}.");
+      terse = terseSentence(main);
       join(full, shorter, weatherSentence(main),
            fill(de ? "Höchstens {hi}°." : "At most {hi}°.", v));
       return;
@@ -739,6 +795,8 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
                                              : "Thunderstorms all day tomorrow – pack an umbrella.")
                                        : (de ? "Morgen regnet es den ganzen Tag – Schirm einpacken."
                                              : "Rain all day tomorrow – pack an umbrella.");
+      terse = terseSentence(thunder ? (de ? "Morgen Gewitter." : "Thunderstorms tomorrow.")
+                                    : (de ? "Morgen ganztags Regen." : "Rain all day tomorrow."));
       join(full, shorter, weatherSentence(main),
            fill(de ? "Höchstens {hi}°." : "At most {hi}°.", v));
       return;
@@ -749,11 +807,17 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
                            : "Thunderstorms early tomorrow – pack an umbrella.")
                      : (de ? "Morgen regnet es schon früh – Schirm einpacken."
                            : "Rain early tomorrow – pack an umbrella.");
+      terse =
+          terseSentence(thunder ? (de ? "Morgen früh Gewitter." : "Thunderstorms early tomorrow.")
+                                : (de ? "Morgen früh Regen." : "Rain early tomorrow."));
     } else {
       main = thunder ? (de ? "Morgen ab {from} Gewitter – Schirm einpacken."
                            : "Thunderstorms tomorrow from {from} – pack an umbrella.")
                      : (de ? "Morgen ab {from} Regen – Schirm einpacken."
                            : "Rain tomorrow from {from} – pack an umbrella.");
+      terse = terseSentence(
+          thunder ? (de ? "Morgen ab {from} Gewitter." : "Thunderstorms tomorrow from {from}.")
+                  : (de ? "Morgen ab {from} Regen." : "Rain tomorrow from {from}."));
     }
     join(full, shorter, weatherSentence(main), hi_text);
     return;
@@ -775,6 +839,7 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
     const std::string main =
         de ? "Morgen zeitweise {what}, sonst trocken" : "Tomorrow {what} at times, otherwise dry";
     shorter = fill(main, v) + ".";
+    terse = capitalized(fill(de ? "Morgen zeitweise {what}." : "{what} at times tomorrow.", v));
     full = fill(main + (de ? ", bis {hi}°." : ", up to {hi}°."), v);
     return;
   }
@@ -804,6 +869,7 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
       v.later = skyWord(later, lang);
       const std::string main =
           de ? "Morgen früh Nebel, später {later}" : "Tomorrow fog at first, later {later}";
+      terse = de ? "Morgen früh Nebel." : "Fog early tomorrow.";
       shorter = fill(main, v) + ".";
       full = fill(main + (de ? ", bis {hi}°." : ", up to {hi}°."), v);
       return;
@@ -813,12 +879,16 @@ void tomorrow(const Forecast& f, int64_t now_s, ui::Language lang, std::string& 
     if (!light.empty() && skyOf(weather::spanCondition(light)) != Sky::kFog) {
       const std::string main =
           de ? "Morgen zeitweise neblig, sonst trocken" : "Tomorrow foggy at times, otherwise dry";
+      terse = de ? "Morgen zeitweise neblig." : "Foggy at times tomorrow.";
       shorter = fill(main, v) + ".";
       full = fill(main + (de ? ", bis {hi}°." : ", up to {hi}°."), v);
       return;
     }
   }
   if (outlook != nullptr) *outlook = {Outlook::kDry, static_cast<int>(sky)};
+  v.what = skyWord(sky, lang);
+  terse = capitalized(
+      fill(de ? "Morgen {what}, bis\u00a0{hi}°." : "{what} tomorrow, up to\u00a0{hi}°.", v));
   const Wording& w = choose(dryTomorrow(sky), now_s, Greeting::kEvening);
   full = fill(pick(w.full, lang), v);
   shorter = fill(pick(w.shorter, lang), v);
@@ -954,6 +1024,15 @@ std::string windText(int gust, bool tomorrow, ui::Language language) {
 
 namespace {
 
+// From the storm threshold: the wind in the terse form.
+const char* terseWindText(int gust, ui::Language language) {
+  const bool de = language == ui::Language::kGerman;
+  if (gust >= weather::kHurricaneGustKmh) {
+    return de ? "Orkanartige Böen!" : "Hurricane-force gusts!";
+  }
+  return de ? "Sturmböen." : "Gale-force gusts.";
+}
+
 void replaceAll(std::string& text, const std::string& from, const std::string& to) {
   for (size_t at = text.find(from); at != std::string::npos; at = text.find(from, at + to.size())) {
     text.replace(at, from.size(), to);
@@ -974,13 +1053,13 @@ std::string lookAhead(const Forecast& f, int64_t now_s, Greeting period, ui::Lan
       return fill(de ? "Am Abend noch\u00a0{eve}°." : "Still {eve}° in the evening.", v);
     case Greeting::kDay: {
       // Tomorrow like today: only "Morgen ebenso" (2026-12-15).
-      std::string full, shorter, shortest;
+      std::string full, shorter, shortest, terse;
       Outlook today, next;
       core::LocalTime now;
       core::toLocalTime(now_s, now);
-      afternoon(f, now_s, now, lang, full, shorter, &today);
+      afternoon(f, now_s, now, lang, full, shorter, terse, &today);
       full.clear();
-      tomorrow(f, now_s, lang, full, shorter, shortest, &next);
+      tomorrow(f, now_s, lang, full, shorter, shortest, terse, &next);
       const weather::Day* day = dayAt(f, now_s, 1);
       if (!full.empty() && day != nullptr && next.sameAs(today)) {
         v.hi = weather::displayTemperature(day->high);
@@ -1018,21 +1097,22 @@ void hoodInsteadOfUmbrella(std::string& text) {
 }  // namespace
 
 std::string weatherSentence(const Forecast& forecast, int64_t now_s, ui::Language language,
-                            std::string* shorter, std::string* longer, std::string* shortest) {
+                            std::string* shorter, std::string* longer, std::string* shortest,
+                            std::string* terse) {
   core::LocalTime now;
-  std::string full, short_form, long_form, shortest_form;
+  std::string full, short_form, long_form, shortest_form, terse_form;
   if (core::isValidUnixTime(now_s) && core::toLocalTime(now_s, now)) {
     const Greeting period = weatherPeriod(forecast, now_s);
     switch (period) {
       case Greeting::kNight:  // not a weather period (see weatherPeriod())
       case Greeting::kMorning:
-        morning(forecast, now_s, now, language, full, short_form);
+        morning(forecast, now_s, now, language, full, short_form, terse_form);
         break;
       case Greeting::kDay:
-        afternoon(forecast, now_s, now, language, full, short_form);
+        afternoon(forecast, now_s, now, language, full, short_form, terse_form);
         break;
       case Greeting::kEvening:
-        tomorrow(forecast, now_s, language, full, short_form, shortest_form);
+        tomorrow(forecast, now_s, language, full, short_form, shortest_form, terse_form);
         break;
     }
     // Wind: the gusts of the hours ahead today, in the evening those of
@@ -1061,6 +1141,7 @@ std::string weatherSentence(const Forecast& forecast, int64_t now_s, ui::Languag
         if (gust >= weather::kStormGustKmh) {
           short_form += " " + wind;
           if (!shortest_form.empty()) shortest_form += " " + wind;
+          if (!terse_form.empty()) terse_form += std::string(" ") + terseWindText(gust, language);
         }
       }
     }
@@ -1072,6 +1153,7 @@ std::string weatherSentence(const Forecast& forecast, int64_t now_s, ui::Languag
   if (shorter != nullptr) *shorter = short_form == full ? "" : short_form;
   if (longer != nullptr) *longer = long_form;
   if (shortest != nullptr) *shortest = shortest_form;
+  if (terse != nullptr) *terse = terse_form;
   return full;
 }
 
@@ -1101,11 +1183,18 @@ std::string failureText(const std::vector<FailedSource>& failed, ui::Language la
             : capitalized(list) + " cannot be loaded right now.";
 }
 
+std::string failureTerseText(const std::vector<FailedSource>& failed, ui::Language language) {
+  if (failed.size() != 1 || failed[0].settings || failed[0].as_of.empty()) return "";
+  const bool de = language == ui::Language::kGerman;
+  return capitalized(failed[0].name.list) + (de ? ": Stand\u00a0" : ": as of\u00a0") +
+         failed[0].as_of + ".";
+}
+
 Part weatherPart(const Forecast& forecast, const BandContext& context) {
   Part part;
   part.rank = 10;
   part.text = weatherSentence(forecast, context.now_s, context.language, &part.shorter,
-                              &part.longer, &part.shortest);
+                              &part.longer, &part.shortest, &part.terse);
   return part;
 }
 

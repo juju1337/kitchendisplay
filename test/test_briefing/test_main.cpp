@@ -244,8 +244,9 @@ std::string bandSentence(const widgets::DrawContext& context, const Band& band) 
   return br::bandSentence(context, bandData(context, band));
 }
 
-void drawBand(ui::Canvas& canvas, const widgets::DrawContext& context, const Band& band) {
-  br::drawBand(canvas, context, bandData(context, band));
+void drawBand(ui::Canvas& canvas, const widgets::DrawContext& context, const Band& band,
+              ui::BandDesign design = ui::BandDesign::kClassic) {
+  br::drawBand(canvas, context, bandData(context, band), design);
 }
 
 std::vector<widgets::Part> sentenceParts(const widgets::DrawContext& context, const Band& band) {
@@ -1940,20 +1941,21 @@ void test_sentence_parts() {
   TEST_ASSERT_EQUAL_INT(10, parts[1].rank);
   TEST_ASSERT_EQUAL_INT(20, parts[2].rank);
   TEST_ASSERT_EQUAL_STRING("Die S2 um\u00a007:54 nach Dachau fällt aus.", parts[2].text.c_str());
-  // In this order the three do not fit even in their shorter forms
-  // and without the greeting; the cancellation (below the weather) gives
-  // way and the greeting comes back.
+  // The three do not fit even in their shorter forms and without the
+  // greeting: the weather takes its terse form and the greeting comes back.
   std::string used;
   const br::SentenceLayout layout = br::layoutParts("Guten Morgen.", parts, &used);
   TEST_ASSERT_TRUE(layout.lines.size() <= 3);
   TEST_ASSERT_EQUAL_STRING(
-      "Guten Morgen. Kein WLAN – Stand 07:12. Erst trocken, ab 16\u00a0Uhr Regen – Schirm mit.",
+      "Guten Morgen. Kein WLAN – Stand 07:12. Ab 16\u00a0Uhr Regen. S2 um\u00a007:54 fällt "
+      "aus.",
       used.c_str());
   // Two parts: both shorter (longer ones go beyond 85 %); the greeting stays.
   context.network_connected = true;
   br::layoutParts("Guten Morgen.", sentenceParts(context, in), &used);
   TEST_ASSERT_EQUAL_STRING(
-      "Guten Morgen. Erst trocken, ab 16\u00a0Uhr Regen – Schirm mit. S2 um\u00a007:54 fällt aus.",
+      "Guten Morgen. Erst trocken, ab 16\u00a0Uhr Regen – Schirm mit. S2 um\u00a007:54 fällt "
+      "aus.",
       used.c_str());
   // A part that does not fit even in its shorter form is left out.
   const std::vector<widgets::Part> skip = {
@@ -2720,6 +2722,59 @@ void test_preview_band_lengths() {
   TEST_ASSERT_EQUAL_STRING("Guten Morgen und einen schönen Dienstag.", sentences[3].c_str());
 }
 
+// The terse forms: only if a part would be left out or cut without them.
+void test_terse_forms_are_a_last_resort() {
+  const widgets::Part weather = {10,
+                                 "Ab 14 Uhr regnet es – Schirm mit. Am Abend 9°.",
+                                 "Ab 14 Uhr regnet es – Schirm mit.",
+                                 "",
+                                 "",
+                                 false,
+                                 "Ab 14 Uhr Regen."};
+  const widgets::Part cancellation = {20,
+                                      "Die S2 um 07:54 nach Dachau fällt aus.",
+                                      "S2 um 07:54 fällt aus.",
+                                      "",
+                                      "",
+                                      false,
+                                      "S2 um 07:54 entfällt."};
+  const widgets::Part jam = {
+      30, "9 min Stau auf der A99.", "A99: 9 min Stau.", "", "", false, "A99: +9 min."};
+  const widgets::Part bins = {35,
+                              "Morgen werden die Biotonne und die Papiertonne geleert.",
+                              "Morgen: Biotonne und Papiertonne.",
+                              "",
+                              "",
+                              false,
+                              "Morgen Bio- und Papiertonne."};
+  const widgets::Part event = {
+      40, "Um 09:30 Zahnarzt Dr. Huber.", "09:30 Zahnarzt Dr. Huber.", "", "09:30 Zahnarzt…", true};
+  std::string used;
+  // Enough room in three lines: no terse form.
+  br::layoutParts("Guten Tag.", {weather, cancellation, jam}, &used);
+  TEST_ASSERT_EQUAL_STRING(
+      "Guten Tag. Ab 14 Uhr regnet es – Schirm mit. S2 um 07:54 fällt aus. A99: 9 min Stau.",
+      used.c_str());
+  // Two lines: the greeting goes first, the parts stay as they are.
+  const br::SentenceBox& two = br::kLargeClockSentence;
+  br::layoutParts("Guten Tag.", {weather, cancellation, event}, &used, two);
+  TEST_ASSERT_EQUAL_STRING(
+      "Ab 14 Uhr regnet es – Schirm mit. S2 um 07:54 fällt aus. 09:30 Zahnarzt Dr. Huber.",
+      used.c_str());
+  // More to say: terse forms instead of a missing part or a cut title.
+  const br::SentenceLayout three =
+      br::layoutParts("Guten Tag.", {weather, bins, event}, &used, two);
+  TEST_ASSERT_EQUAL_STRING(
+      "Ab 14 Uhr Regen. Morgen Bio- und Papiertonne. 09:30 Zahnarzt Dr. Huber.", used.c_str());
+  TEST_ASSERT_EQUAL_size_t(2, three.lines.size());
+  // Even those do not fit: the lowest rank goes, the others start again.
+  br::layoutParts("Guten Tag.", {weather, cancellation, jam, bins, event}, &used, two);
+  TEST_ASSERT_TRUE(used.find("Zahnarzt") == std::string::npos);
+  TEST_ASSERT_TRUE(used.find("A99") != std::string::npos);
+  // The usual forms of a part do not include it.
+  TEST_ASSERT_EQUAL_size_t(2, br::partForms(weather).size());
+}
+
 // --- Jams of the route widget in the band -------------------------------------------
 
 namespace rt = widgets::route;
@@ -2906,6 +2961,116 @@ void setHours(wx::Forecast& f, int first, int last, int code, int gust) {
 }
 
 constexpr int64_t kSnowDay = 1770678000;  // 2026-02-10 00:00 CET, rules_snow_storm.json
+
+void test_terse_weather() {
+  const auto terse = [](const wx::Forecast& f, int64_t now, ui::Language language) {
+    return br::weatherPart(f, {now, language, false}).terse;
+  };
+  const auto de = ui::Language::kGerman, en = ui::Language::kEnglish;
+  const int64_t noon = kMidnight + 12 * 3600, evening = kMidnight + 20 * 3600;
+  const wx::Forecast wet =
+      forecast(course(8, 12), rainFrom(15, 85), Condition::kRain, Condition::kRain);
+  TEST_ASSERT_EQUAL_STRING("Ab 15\u00a0Uhr Regen.", terse(wet, kMorning, de).c_str());
+  TEST_ASSERT_EQUAL_STRING("Rain from 15:00.", terse(wet, noon, en).c_str());
+  const wx::Forecast maybe =
+      forecast(course(8, 12), rainFrom(15, 45), Condition::kRain, Condition::kOvercast);
+  TEST_ASSERT_EQUAL_STRING("Ab 15\u00a0Uhr vielleicht Regen.", terse(maybe, kMorning, de).c_str());
+  const wx::Forecast sunny = forecast(course(4, 16), {0}, Condition::kClear, Condition::kClear);
+  TEST_ASSERT_EQUAL_STRING("Heute sonnig, bis\u00a016°.", terse(sunny, kMorning, de).c_str());
+  TEST_ASSERT_EQUAL_STRING("Sunny today, up to\u00a016°.", terse(sunny, kMorning, en).c_str());
+  TEST_ASSERT_EQUAL_STRING("Weiter sonnig.", terse(sunny, noon, de).c_str());
+  TEST_ASSERT_EQUAL_STRING("Morgen wolkig, bis\u00a013°.", terse(sunny, evening, de).c_str());
+  TEST_ASSERT_EQUAL_STRING("Partly cloudy tomorrow, up to\u00a013°.",
+                           terse(sunny, evening, en).c_str());
+  // Ice and a storm stay in it.
+  wx::Forecast snow = forecast(course(-4, 1), rainFrom(14, 85), Condition::kSnow, Condition::kSnow);
+  setHours(snow, 14, 20, 73, 80);
+  TEST_ASSERT_EQUAL_STRING("Ab 14\u00a0Uhr Schnee, Glätte möglich. Sturmböen.",
+                           terse(snow, kMorning, de).c_str());
+}
+
+// The band with the large clock: every kind of picture once, long dates, a
+// low temperature, no Wi-Fi, English, no weather and no time.
+void test_preview_large_clock() {
+  constexpr int kCount = 8;
+  ui::Bitmap bitmap(800, kCount * 205 + (kCount - 1) * 10);
+  bitmap.clear(ui::Color::kWhite);
+  wx::Forecast wet = forecast(course(7, 12), rainFrom(14, 85), Condition::kRain, Condition::kRain);
+  wx::Forecast light = wet, heavy = wet;
+  setHours(light, 14, 23, 61, -1);
+  setHours(wet, 14, 23, 63, -1);
+  setHours(heavy, 14, 23, 65, -1);
+  wx::Forecast cold = forecast(course(-18, -10), {0}, Condition::kOvercast, Condition::kOvercast);
+  setHours(cold, 8, 22, -1, 110);
+  const wx::Forecast sunny = forecast(course(14, 28), {0}, Condition::kClear, Condition::kClear);
+  const wx::Forecast fog = forecast(course(1, 6), {0}, Condition::kFog, Condition::kFog);
+  std::vector<widgets::mvg::Section> sections(1);
+  sections[0].departures = {departure("S2", "Dachau", kMorning + 12 * 60, true)};
+  cal::Occurrences event(1);
+  event[0].summary = "Zahnarzt Huber";
+  event[0].first_day = event[0].last_day = cal::localDay(kMidnight + 12 * 3600);
+  event[0].start = kMidnight + 9 * 3600 + 30 * 60;
+  event[0].end = event[0].start + 3600;
+  const struct {
+    const wx::Forecast* forecast;
+    int64_t now;
+    bool online, busy;
+    ui::Language language;
+  } cases[kCount] = {
+      {&light, kMorning, true, true, ui::Language::kGerman},
+      {&wet, kMorning, true, false, ui::Language::kGerman},
+      {&heavy, kMidnight + 16 * 3600 + 30 * 60, true, false, ui::Language::kGerman},
+      {&cold, kMidnight + 20 * 3600 + 8 * 60, false, false, ui::Language::kGerman},
+      {&sunny, kMidnight + 10 * 3600, true, false, ui::Language::kGerman},
+      {&fog, kMidnight + kDay + 11 * 3600 + 11 * 60, false, false, ui::Language::kEnglish},
+      {nullptr, kMorning, true, false, ui::Language::kGerman},
+      {nullptr, 0, false, false, ui::Language::kGerman}};
+  for (int i = 0; i < kCount; i++) {
+    widgets::DrawContext context;
+    context.now_s = cases[i].now;
+    context.language = cases[i].language;
+    context.network_connected = cases[i].online;
+    ui::BitmapCanvas canvas(bitmap, 0, i * 215, 800, 205);
+    Band data;
+    data.forecast = cases[i].forecast;
+    data.as_of = "19:12";
+    if (cases[i].busy) {
+      data.departures = &sections;
+      data.events = &event;
+    }
+    drawBand(canvas, context, data, ui::BandDesign::kLargeClock);
+  }
+  check(bitmap, "briefing_bands_large_clock");
+}
+
+// Every weather picture next to the large clock fits its row; the clock
+// stays inside its refresh area at every time.
+void test_large_clock_fits() {
+  for (int k = 0; k <= static_cast<int>(ui::WeatherIcon::kSnowWind); k++) {
+    const ui::Icon& icon = ui::clockIcon(static_cast<ui::WeatherIcon>(k));
+    TEST_ASSERT_TRUE(icon.height <= ui::kClockIconHeight && icon.width <= 104);
+  }
+  ui::LayoutOptions options;
+  options.band = ui::BandDesign::kLargeClock;
+  const ui::Rect clock = ui::screenLayout(options).header_areas[0];
+  ui::Bitmap before(800, 205), after(800, 205);
+  for (int minute = 0; minute < 24 * 60; minute += 7) {
+    widgets::DrawContext context;
+    context.now_s = kMidnight + minute * 60;
+    before.clear(ui::Color::kWhite);
+    after.clear(ui::Color::kWhite);
+    ui::BitmapCanvas a(before, 0, 0, 800, 205), b(after, 0, 0, 800, 205);
+    br::drawBand(a, context, {}, ui::BandDesign::kLargeClock);
+    context.now_s += minute % 60 == 59 ? 0 : 60;
+    br::drawBand(b, context, {}, ui::BandDesign::kLargeClock);
+    for (int y = 0; y < 98; y++) {
+      for (int x = 0; x < 800; x++) {
+        if (before.get(x, y) == after.get(x, y)) continue;
+        TEST_ASSERT_TRUE(x < clock.w && y < clock.h);
+      }
+    }
+  }
+}
 
 // Bands with wind: the saved snow storm in the morning, rain with
 // gale-force gusts at noon, a dry stormy morning, and the evening before the
@@ -3104,6 +3269,10 @@ int main() {
   RUN_TEST(test_system_page_longest_texts_fit);
   RUN_TEST(test_preview_bands);
   RUN_TEST(test_preview_band_lengths);
+  RUN_TEST(test_terse_forms_are_a_last_resort);
+  RUN_TEST(test_terse_weather);
+  RUN_TEST(test_preview_large_clock);
+  RUN_TEST(test_large_clock_fits);
   RUN_TEST(test_preview_band_topics);
   RUN_TEST(test_traffic_texts);
   RUN_TEST(test_preview_band_traffic);

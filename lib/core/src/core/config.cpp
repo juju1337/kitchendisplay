@@ -206,7 +206,7 @@ CoreConfig parseCoreConfig(JsonObjectConst root, ConfigIssues& issues) {
 
   JsonObjectConst layout = root["layout"];
   if (!layout.isNull()) {
-    reportUnknownKeys(layout, {"slots", "wide", "dividers"}, "layout", issues);
+    reportUnknownKeys(layout, {"slots", "wide", "dividers", "band"}, "layout", issues);
     JsonVariantConst slots = layout["slots"];
     if (!slots.isNull()) {
       std::vector<std::string> ids;
@@ -230,6 +230,8 @@ CoreConfig parseCoreConfig(JsonObjectConst root, ConfigIssues& issues) {
     }
 
     c.dividers = readBool(layout, "dividers", c.dividers, "layout", issues);
+    c.large_clock =
+        readChoice(layout, "band", {"classic", "large_clock"}, 0, "layout", issues) == 1;
   }
   return c;
 }

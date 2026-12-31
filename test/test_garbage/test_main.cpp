@@ -192,6 +192,24 @@ void test_sentences() {
                            part(at(2027, 1, 12, 19), true).c_str());
 }
 
+// The terse form of the sentence: "tonne" only once, but never "Gelbe -".
+void test_terse_sentence() {
+  const auto terse = [](ui::Language language, std::vector<std::string> names, bool maybe = false) {
+    return sentence(language, names, true, maybe).terse;
+  };
+  const auto de = ui::Language::kGerman;
+  TEST_ASSERT_EQUAL_STRING("Morgen Bio-\u00a0und Papiertonne.",
+                           terse(de, {"Biotonne", "Papiertonne"}).c_str());
+  TEST_ASSERT_EQUAL_STRING("Morgen voraussichtlich Bio-, Papier-\u00a0und Gelbe Tonne.",
+                           terse(de, {"Biotonne", "Papiertonne", "Gelbe Tonne"}, true).c_str());
+  TEST_ASSERT_EQUAL_STRING("", terse(de, {"Gelbe Tonne", "Biotonne"}).c_str());
+  TEST_ASSERT_EQUAL_STRING("", terse(de, {"Tonne", "Biotonne"}).c_str());
+  TEST_ASSERT_EQUAL_STRING("", terse(de, {"Biotonne"}).c_str());
+  TEST_ASSERT_EQUAL_STRING("", terse(de, {"Biotonne", "Gelber Sack"}).c_str());
+  TEST_ASSERT_EQUAL_STRING("Tomorrow: Biotonne, Papiertonne.",
+                           terse(ui::Language::kEnglish, {"Biotonne", "Papiertonne"}).c_str());
+}
+
 void test_configuration() {
   JsonDocument doc;
   deserializeJson(doc, R"({"url": " https://example.invalid/a.ics ", "bins": [
@@ -459,5 +477,6 @@ int main() {
   RUN_TEST(test_dates_of_the_links_survive_a_restart);
   RUN_TEST(test_an_uploaded_file_takes_the_place_of_a_link);
   RUN_TEST(test_pictures);
+  RUN_TEST(test_terse_sentence);
   return UNITY_END();
 }

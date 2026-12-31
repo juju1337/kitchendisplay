@@ -420,6 +420,14 @@ void test_layout_columns_and_band() {
   int area = 0;
   for (const ui::Rect& r : l.header_areas) area += r.w * r.h;
   TEST_ASSERT_EQUAL_INT(800 * 205, area);
+  // With the large clock only its size changes.
+  ui::LayoutOptions options;
+  options.band = ui::BandDesign::kLargeClock;
+  const ui::Layout large = ui::screenLayout(options);
+  TEST_ASSERT_EQUAL_INT(98, large.header_areas[0].h);
+  area = 0;
+  for (const ui::Rect& r : large.header_areas) area += r.w * r.h;
+  TEST_ASSERT_EQUAL_INT(800 * 205, area);
 }
 
 // Content areas (x from-to) and dividers of a layout.

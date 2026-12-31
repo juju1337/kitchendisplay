@@ -43,9 +43,9 @@ struct Problem {
   bool settings = false;
 };
 
-// A part of the sentence of the band in up to four forms;
-// the band picks the forms so that the sentence fills about half to 85 % of
-// its three lines (see briefing::layoutParts()).
+// A part of the sentence of the band in up to four usual forms and a terse
+// one; the band picks the forms so that the sentence fills about half to 85 %
+// of its lines (see briefing::layoutParts()).
 struct Part {
   // Lower is more important: comes first in the sentence, keeps its longer
   // form on a tie and is left out last (each widget gives its rank in its
@@ -58,6 +58,10 @@ struct Part {
   // The shortest form is a title cut with "…": only used if nothing fits
   // without it.
   bool cut = false;
+  // The tersest form ("Ab 14 Uhr Regen."), "" = none: only used if a part would
+  // be left out or cut without it, so that with enough room the band keeps
+  // the fuller sentences.
+  std::string terse;
 };
 
 // What a part of the sentence may depend on besides the source's data.

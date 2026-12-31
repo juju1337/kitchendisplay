@@ -126,8 +126,9 @@ void App::configure(JsonObjectConst root, core::ConfigIssues& issues) {
   config_ = core::parseCoreConfig(root, issues);
   core::setTimeZone(config_.time_zone.c_str());
   const ui::Language language = ui::languageFromCode(config_.language);
-  const ui::Layout layout =
-      ui::screenLayout(layoutOptions(config_.slots, config_.dividers, config_.wide));
+  ui::LayoutOptions options = layoutOptions(config_.slots, config_.dividers, config_.wide);
+  if (config_.large_clock) options.band = ui::BandDesign::kLargeClock;
+  const ui::Layout layout = ui::screenLayout(options);
 
   Builder builder(root, services_, issues);
   views_.clear();
@@ -152,7 +153,7 @@ void App::configure(JsonObjectConst root, core::ConfigIssues& issues) {
   band.insert(band.end(), others.begin(), others.end());
   const auto* weather =
       static_cast<const weather::WeatherSource*>(builder.existingSource("weather"));
-  views_.push_back(std::make_unique<briefing::BandView>(weather, std::move(band)));
+  views_.push_back(std::make_unique<briefing::BandView>(weather, std::move(band), options.band));
   views[0] = views_.back().get();
   sources_ = std::move(builder.sources());
 

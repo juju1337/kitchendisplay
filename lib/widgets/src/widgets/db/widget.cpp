@@ -54,6 +54,7 @@ Part bandPart(const Board& board, const BandContext& context) {
   const bool die = feminine(*first);
   const std::string& line = first->line;
   part.shorter = de ? line + " um " + time + " fällt aus." : line + " at " + time + " cancelled.";
+  if (de) part.terse = line + " um " + time + " entfällt.";
   const std::string to =
       first->destination.empty() ? "" : (de ? " nach " : " to ") + first->destination;
   const std::string main = de ? (die ? "Die " : "Der ") + line + " um " + time + to + " fällt aus"

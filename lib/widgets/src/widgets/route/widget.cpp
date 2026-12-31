@@ -113,6 +113,7 @@ Part bandPart(const Trip& trip, const BandContext& context) {
   // No form without the road: on a full day the jam rather goes.
   part.shorter =
       road.empty() ? "" : road + (de ? ": " + m + " min Stau." : ": " + m + " min delay.");
+  if (!road.empty()) part.terse = road + ":\u00a0+" + m + "\u00a0min.";
   return part;
 }
 

@@ -205,6 +205,17 @@ void test_layout_variants() {
   TEST_ASSERT_EQUAL_size_t(1, issues.size());
   TEST_ASSERT_EQUAL_STRING("layout.dividers", issues[0].path.c_str());
   TEST_ASSERT_TRUE(c.dividers);
+  // The design of the band; without it the classic one.
+  TEST_ASSERT_FALSE(c.large_clock);
+  issues.clear();
+  deserializeJson(doc, R"({"layout": {"band": "large_clock"}})");
+  TEST_ASSERT_TRUE(core::parseCoreConfig(doc.as<JsonObjectConst>(), issues).large_clock);
+  deserializeJson(doc, R"({"layout": {"band": "classic"}})");
+  TEST_ASSERT_FALSE(core::parseCoreConfig(doc.as<JsonObjectConst>(), issues).large_clock);
+  TEST_ASSERT_EQUAL_size_t(0, issues.size());
+  deserializeJson(doc, R"({"layout": {"band": "huge"}})");
+  TEST_ASSERT_FALSE(core::parseCoreConfig(doc.as<JsonObjectConst>(), issues).large_clock);
+  TEST_ASSERT_EQUAL_STRING("layout.band", issues[0].path.c_str());
 }
 
 void test_layout_wide_column() {

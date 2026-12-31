@@ -78,14 +78,23 @@ Part sentence(ui::Language language, const std::vector<std::string>& names, bool
   if (names.empty()) return part;
   const bool de = german(language);
   // "die Biotonne und die Papiertonne" needs names that end with "tonne".
-  bool bins_only = de;
-  std::string plain, with_article;
+  bool bins_only = de, stems_fit = true;
+  std::string plain, with_article, stems, commas;
   for (size_t i = 0; i < names.size(); i++) {
     const std::string upper = ui::toUpper(names[i]);
     bins_only = bins_only && upper.size() >= 5 && upper.compare(upper.size() - 5, 5, "TONNE") == 0;
     const std::string joint = i == 0 ? "" : i + 1 < names.size() ? ", " : de ? " und " : " and ";
     plain += joint + names[i];
     with_article += joint + "die " + names[i];
+    commas += (i == 0 ? "" : ", ") + names[i];
+    // "Bio-, Papier- und Restmülltonne"; not with "Gelbe Tonne" before the end.
+    const bool last = i + 1 == names.size();
+    const size_t stem = names[i].size() < 5 ? 0 : names[i].size() - 5;
+    if (!last && (stem == 0 || names[i][stem - 1] == ' ')) stems_fit = false;
+    stems += (i == 0 ? ""
+              : last ? "\u00a0und "
+                     : ", ") +
+             (last ? names[i] : names[i].substr(0, stem) + "-");
   }
   const std::string when = de ? (tomorrow ? "Morgen" : "Heute") : (tomorrow ? "tomorrow" : "today");
   if (de) {
@@ -94,11 +103,17 @@ Part sentence(ui::Language language, const std::vector<std::string>& names, bool
                                 with_article + " geleert."
                           : when + " ist" + probably + " Müllabfuhr: " + plain + ".";
     part.shorter = when + probably + ": " + plain + ".";
+    if (bins_only && stems_fit && names.size() > 1)
+      part.terse = when + probably + " " + stems + ".";
   } else {
     part.text = (maybe ? "Probably garbage collection " : "Garbage collection ") + when + ": " +
                 plain + ".";
     part.shorter = std::string(tomorrow ? "Tomorrow" : "Today") + (maybe ? ", probably: " : ": ") +
                    plain + ".";
+    if (names.size() > 1) {
+      part.terse = std::string(tomorrow ? "Tomorrow" : "Today") + (maybe ? ", probably: " : ": ") +
+                   commas + ".";
+    }
   }
   return part;
 }
