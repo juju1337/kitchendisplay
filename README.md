@@ -142,9 +142,9 @@ See [docs/updating.md](docs/updating.md) and the [changelog](CHANGELOG.md).
   ([notes on the use](docs/widgets/db.md#using-the-openboards-api)).
 - **Calendar:** your own calendar, requested only from the service that
   publishes it.
-- **Garbage collection:** requested only from the addresses you enter. The
-  address usually names your street; it is an ordinary setting and part of a
-  backup.
+- **Garbage collection:** requested only from the address you enter, or read
+  from a file you choose, which goes to the display only. The address usually
+  names your street; it is an ordinary setting and part of a backup.
 
 ## Contributing
 
@@ -172,6 +172,11 @@ How to build, test and change KitchenDisplay: [CONTRIBUTING.md](CONTRIBUTING.md)
 | [esptool](https://github.com/espressif/esptool) | 5.6.0 (pioarduino) | GPL-2.0-or-later | Merges `firmware-full.bin` during the build; a build tool, not part of the firmware |
 | [ESP Web Tools](https://github.com/esphome/esp-web-tools) | 10.4.0 | Apache-2.0 | Web installer page only (bundles esptool-js, Lit, Material Web, tslib), downloaded from npm when the site is built, not part of the firmware or the repository |
 
+The garbage collection widget (`lib/widgets/src/widgets/garbage/`) is based on
+the one by [juju1337](https://github.com/juju1337/kitchendisplay), changed
+and extended for InkTavla; four of its symbols are by juju1337 as well
+(`tools/icongen/garbage_icons.py`).
+
 Station list of the DB departures (`lib/widgets/src/widgets/db/station_list.cpp`):
 from OpenStation of DB InfraGO AG, under
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/), reduced to EVA
@@ -196,7 +201,7 @@ a particular purpose. The full text is in [LICENSE](LICENSE)
 (SPDX: `GPL-3.0-or-later`).
 
 Copyright (C) 2026 Fluddel94  
-Garbage collection widget (`muellabfuhr`): Copyright (C) 2026 juju1337
+Garbage collection widget: Copyright (C) 2026 juju1337 and Fluddel94
 
 Exceptions:
 

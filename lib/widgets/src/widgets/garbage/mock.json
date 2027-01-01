@@ -1,0 +1,13 @@
+{
+  "config": {
+    "url": "https://example.invalid/abfuhrkalender.ics",
+    "bins": [
+      {
+        "name": "Gelbe Tonne",
+        "kind": "packaging",
+        "date": "2027-01-14",
+        "weeks": 2
+      }
+    ]
+  }
+}

@@ -104,9 +104,10 @@ turns its part of the band sentence on or off (on by default, the calendar off).
   [the calendar](widgets/calendar.md#the-calendar-address)), and the settings
   of the column under **Anzeige** / **Display**, **Filter** and **Abruf** /
   **Updates**.
-- **Müllabfuhr / Garbage collection:** up to four collection calendars
-  (addresses of ICS files) and a filter for bins to hide; see
-  [garbage collection](widgets/muellabfuhr.md).
+- **Müllabfuhr / Garbage collection:** two collection calendars, each a
+  link (check, remove) or an uploaded `.ics` file; the bins found are
+  listed, also before saving. Further bins entered by hand, dotted lines and a
+  filter; see [garbage collection](widgets/garbage.md#setting-it-up).
 - **Route:** four parts. **Schlüssel** /
   **Key**: the own TomTom key (enter, test, replace or delete; a short
   guide for MyTomTom opens while none is set). **Strecke** / **Route**:

@@ -15,9 +15,6 @@ class Source;
 namespace widgets::calendar {
 class Source;
 }  // namespace widgets::calendar
-namespace widgets::muellabfuhr {
-class Source;
-}  // namespace widgets::muellabfuhr
 namespace widgets::route {
 class Source;
 }  // namespace widgets::route
@@ -31,7 +28,6 @@ struct Services {
   db::Source* db = nullptr;
   weather::Source* weather = nullptr;
   calendar::Source* calendar = nullptr;
-  muellabfuhr::Source* muellabfuhr = nullptr;
   route::Source* route = nullptr;
 };
 
@@ -74,14 +70,6 @@ inline constexpr core::SecretSpec kSecret = {
     "calendar", "calendar_url", "calendar address", {"url", "ical", "ical_url", "address"}};
 
 }  // namespace widgets::calendar
-
-namespace widgets::muellabfuhr {
-
-inline const char* name(ui::Language language) {
-  return language == ui::Language::kEnglish ? "Garbage Collection" : "Müllabfuhr";
-}
-
-}  // namespace widgets::muellabfuhr
 
 namespace widgets::route {
 
