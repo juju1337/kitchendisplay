@@ -59,6 +59,10 @@ const Icon& weatherIcon(WeatherIcon kind, int size);
 inline constexpr int kBandIconWidth = 156;
 inline constexpr int kBandIconHeight = 132;
 const Icon& bandIcon(WeatherIcon kind);
+// The same picture for the band with the large clock: at most
+// kClockIconHeight high, without a border (each has its own size).
+inline constexpr int kClockIconHeight = 72;
+const Icon& clockIcon(WeatherIcon kind);
 
 // Calendar sheet for all-day events, 15 px.
 extern const Icon kCalendarIcon;
@@ -80,5 +84,7 @@ extern const WeatherIconEntry kWeatherIcons[];
 extern const size_t kWeatherIconCount;
 extern const WeatherIconEntry kBandIcons[];
 extern const size_t kBandIconCount;
+extern const WeatherIconEntry kClockIcons[];
+extern const size_t kClockIconCount;
 
 }  // namespace ui

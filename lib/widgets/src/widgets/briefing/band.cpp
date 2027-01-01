@@ -51,49 +51,75 @@ void drawDottedIcon(ui::Canvas& canvas, int x, int y, const ui::Icon& icon) {
 const ui::Font& headerFont() { return ui::fonts::kRobotoCondensedBold20; }
 
 int sentenceFill(const std::string& sentence) {
-  return ui::textWidth(ui::fonts::kFraunces38, sentence) * 100 / (kSentenceLines * kSentenceWidth);
+  return ui::textWidth(ui::fonts::kFraunces38, sentence) * 100 /
+         (kClassicSentence.lines * kClassicSentence.width);
 }
 
 SentenceLayout layoutParts(const std::string& greeting, const std::vector<Part>& parts,
-                           std::string* text) {
+                           std::string* text, const SentenceBox& box) {
   const ui::Font& font = ui::fonts::kFraunces38;
-  const int width_min = kSentenceLines * kSentenceWidth * kSentenceFillMinPercent / 100;
-  const int width_max = kSentenceLines * kSentenceWidth * kSentenceFillMaxPercent / 100;
-  std::vector<std::vector<std::string>> forms;
-  // The same without the shortest forms (a title cut with "…"): those are
-  // only used if nothing fits without them.
-  std::vector<std::vector<std::string>> uncut;
+  const int room = box.lines * box.width;
+  const int width_min = room * kSentenceFillMinPercent / 100;
+  const int width_max = room * kSentenceFillMaxPercent / 100;
+  // The usual forms; with the terse ones; with those and a title cut with "…".
+  using Forms = std::vector<std::vector<std::string>>;
+  Forms usual, terse, cut;
   for (const Part& part : parts) {
-    forms.push_back(partForms(part));
-    uncut.push_back(forms.back());
-    if (part.cut && !part.shortest.empty() && uncut.back().size() > 1 &&
-        uncut.back().back() == part.shortest) {
-      uncut.back().pop_back();
+    std::vector<std::string> forms = partForms(part);
+    const bool has_cut = part.cut && forms.size() > 1 && forms.back() == part.shortest;
+    if (has_cut) forms.pop_back();
+    usual.push_back(forms);
+    if (!part.terse.empty() &&
+        ui::textWidth(font, part.terse) < ui::textWidth(font, forms.back())) {
+      forms.push_back(part.terse);
     }
+    terse.push_back(forms);
+    if (has_cut) forms.push_back(part.shortest);
+    cut.push_back(forms);
   }
 
   // The best combination of the forms of the first `count` parts with or
-  // without the greeting; false if none fits into three lines.
-  const auto best = [&](const std::vector<std::vector<std::string>>& choices, size_t count,
-                        const std::string& start, std::string* out) {
+  // without the greeting; false if none fits.
+  const auto best = [&](const Forms& choices, size_t count, const std::string& start,
+                        std::string* out) {
+    // Most combinations are far too long. Their width is added up from the
+    // forms, which is much faster than building the sentence and breaking its
+    // lines; a space goes at each break, 8 px are for the rounding.
+    const int space = ui::textWidth(font, " ");
+    const int limit = room + box.lines * space + 8;
+    const int start_width = start.empty() ? 0 : ui::textWidth(font, start) + space;
+    std::vector<std::vector<int>> widths(count);
+    int narrowest = start_width;
+    for (size_t i = 0; i < count; i++) {
+      for (const std::string& form : choices[i]) {
+        widths[i].push_back(ui::textWidth(font, form) + space);
+      }
+      narrowest += *std::min_element(widths[i].begin(), widths[i].end());
+    }
+    if (narrowest - space > limit) return false;
     std::vector<size_t> level(count, 0);  // 0 = longest form
     bool found = false;
     int best_distance = 0;
     std::vector<size_t> best_level;
     while (true) {
-      std::string sentence = start;
-      for (size_t i = 0; i < count; i++) {
-        if (!sentence.empty()) sentence += " ";
-        sentence += choices[i][level[i]];
+      int sum = start_width - space;
+      for (size_t i = 0; i < count; i++) sum += widths[i][level[i]];
+      bool complete = sum <= limit;
+      std::string sentence;
+      if (complete) {
+        sentence = start;
+        for (size_t i = 0; i < count; i++) {
+          if (!sentence.empty()) sentence += " ";
+          sentence += choices[i][level[i]];
+        }
+        ui::wrapText(font, sentence, box.width, box.lines, &complete);
       }
-      bool complete = true;
-      ui::wrapText(font, sentence, kSentenceWidth, kSentenceLines, &complete);
       if (complete) {
         const int w = ui::textWidth(font, sentence);
         // "At least half" counts more than the upper limit: a sentence below
         // half only wins if no other one reaches half. Within the range the
         // rank decides (below).
-        const int distance = w < width_min   ? kSentenceLines * kSentenceWidth + width_min - w
+        const int distance = w < width_min   ? room + width_min - w
                              : w > width_max ? w - width_max
                                              : 0;
         // Lexicographic: the longer forms of the higher ranks win a tie.
@@ -119,18 +145,24 @@ SentenceLayout layoutParts(const std::string& greeting, const std::vector<Part>&
   std::string sentence;
   bool done = false;
   for (size_t count = parts.size(); count > 0 && !done; count--) {
-    done = best(uncut, count, greeting, &sentence) || best(forms, count, greeting, &sentence) ||
-           (!greeting.empty() && best(forms, count, "", &sentence));
+    const Forms* tried = nullptr;
+    for (const Forms* forms : {&usual, &terse, &cut}) {
+      if (tried != nullptr && *forms == *tried) continue;
+      tried = forms;
+      done = best(*forms, count, greeting, &sentence) ||
+             (!greeting.empty() && best(*forms, count, "", &sentence));
+      if (done) break;
+    }
   }
   if (!done) {
     // Nothing fits: the most important part in its shortest form, shortened
     // with "…"; the greeting goes first, as everywhere. Without
     // parts the greeting alone.
-    sentence = forms.empty() ? greeting : forms[0].back();
+    sentence = cut.empty() ? greeting : cut[0].back();
   }
   if (text != nullptr) *text = sentence;
   SentenceLayout out;
-  out.lines = ui::wrapText(font, sentence, kSentenceWidth, kSentenceLines);
+  out.lines = ui::wrapText(font, sentence, box.width, box.lines);
   return out;
 }
 
@@ -157,6 +189,8 @@ std::vector<Part> sentenceParts(const DrawContext& context, const BandData& data
     offline.text = offlineText(data.as_of, context.language);
     if (!data.as_of.empty()) {
       offline.shorter = (de ? "Kein WLAN – Stand " : "No Wi-Fi – as of ") + data.as_of + ".";
+      // The struck-through symbol already says that there is no Wi-Fi.
+      offline.terse = (de ? "Stand\u00a0" : "As of\u00a0") + data.as_of + ".";
     }
     parts.push_back(offline);
   } else if (!data.failed.empty()) {
@@ -167,6 +201,7 @@ std::vector<Part> sentenceParts(const DrawContext& context, const BandData& data
     failure.text = failureText(data.failed, context.language);
     const std::string shorter = failureText(plain, context.language);
     if (shorter != failure.text) failure.shorter = shorter;
+    failure.terse = failureTerseText(data.failed, context.language);
     parts.push_back(failure);
   }
   // By rank after the notice; on a tie after the parts before it.
@@ -217,45 +252,128 @@ void drawHeaderLine(ui::Canvas& canvas, const DrawContext& context) {
   }
 }
 
-void drawBand(ui::Canvas& canvas, const DrawContext& context, const BandData& data) {
-  drawHeaderLine(canvas, context);
+namespace {
 
-  // Sentence.
+// What the band shows of the weather: the picture and the temperature of
+// now; without fresh data (or no weather set up) a placeholder, because old
+// data stays out of the band.
+struct WeatherNow {
+  bool known = false;
+  ui::WeatherIcon picture = ui::WeatherIcon::kCloudy;
+  std::string temperature = "\u2013\u00b0";
+};
+
+WeatherNow weatherNow(const DrawContext& context, const BandData& data) {
+  WeatherNow now;
+  if (data.forecast == nullptr) return now;
+  const WeatherSummary s = summarize(*data.forecast, context.now_s);
+  if (!s.valid) return now;
+  now.known = true;
+  now.picture = s.picture;
+  now.temperature = nowText(s, context.language);
+  return now;
+}
+
+void drawPicture(ui::Canvas& canvas, int x, int y, const ui::Icon& icon, bool known) {
+  if (known) {
+    ui::drawIcon(canvas, x, y, icon);
+  } else {
+    drawDottedIcon(canvas, x, y, icon);
+  }
+}
+
+void drawClassicWeather(ui::Canvas& canvas, const WeatherNow& now) {
+  const ui::Icon& picture = ui::bandIcon(now.picture);
+  drawPicture(canvas, kPictureX, kPictureY, picture, now.known);
+  const ui::Font& font = ui::fonts::kFraunces38;  // as the sentence (2026-10-29)
+  const int width = ui::textWidth(font, now.temperature);
+  const int x =
+      std::min(kPictureX + inkCentre(picture) - width / 2, ui::kScreenWidth - kHeaderX - width);
+  ui::drawText(canvas, font, x, kNowBaseline, now.temperature);
+}
+
+// The row with the large clock: its digits stand on kClockBaseline, their
+// tops at the margin.
+constexpr int kClockDigitHeight = 65;
+constexpr int kClockBaseline = ui::kMargin + kClockDigitHeight;
+// Every digit has a cell of the same width, so that nothing moves from
+// minute to minute; the colon is raised to the middle of the digits.
+constexpr int kClockCell = 53;
+constexpr int kClockColonCell = 18;
+constexpr int kClockColonRaise = 14;
+constexpr int kDateX = 271;
+constexpr int kDateStep = 26;  // the weekday above the date
+constexpr int kTemperatureGap = 22;
+
+void drawLargeClock(ui::Canvas& canvas, const DrawContext& context) {
+  core::LocalTime local;
+  const bool valid =
+      core::isValidUnixTime(context.now_s) && core::toLocalTime(context.now_s, local);
+  char time[8] = "--:--";
+  if (valid) std::snprintf(time, sizeof(time), "%02d:%02d", local.hour, local.minute);
+  const ui::Font& font = ui::fonts::kFraunces92Clock;
+  int x = ui::kMargin;
+  for (const char* c = time; *c != '\0'; c++) {
+    const bool colon = *c == ':';
+    const ui::Glyph& g = ui::findGlyph(font, *c);
+    // The first digit starts at the margin: the gap is right of the cell.
+    const int cell = colon ? kClockColonCell : kClockCell - 5;
+    ui::drawText(canvas, font, x + (cell - g.width) / 2 - g.left,
+                 kClockBaseline - (colon ? kClockColonRaise : 0), std::string(1, *c));
+    x += colon ? kClockColonCell : kClockCell;
+  }
+
+  int end = kDateX;
+  if (valid) {
+    // "FREITAG" above "27. NOVEMBER".
+    const std::string date =
+        ui::toUpper(ui::longDate(context.language, local.weekday, local.day, local.month));
+    const size_t comma = date.find(", ");
+    end = ui::drawTrackedText(canvas, headerFont(), kDateX, kClockBaseline - kDateStep,
+                              date.substr(0, comma), kHeaderSpacing) +
+          12;
+    ui::drawTrackedText(canvas, headerFont(), kDateX, kClockBaseline, date.substr(comma + 2),
+                        kHeaderSpacing);
+  }
+  if (!context.network_connected) {
+    ui::drawWifiSymbol(canvas, end, kClockBaseline - kDateStep - kWifiSize + 2, kWifiSize, false);
+  }
+}
+
+// The picture at the right margin, the temperature left of it, both centred
+// on the digits of the clock.
+void drawLargeClockWeather(ui::Canvas& canvas, const WeatherNow& now) {
+  const int middle = ui::kMargin + kClockDigitHeight / 2;
+  const ui::Icon& picture = ui::clockIcon(now.picture);
+  const int x = ui::kScreenWidth - ui::kMargin - picture.width;
+  drawPicture(canvas, x, middle - picture.height / 2, picture, now.known);
+  const ui::Font& font = ui::fonts::kFraunces60Digits;
+  const int digit_height = -ui::findGlyph(font, '0').top;
+  ui::drawText(canvas, font, x - kTemperatureGap, middle + digit_height / 2, now.temperature,
+               Color::kBlack, ui::Align::kRight);
+}
+
+}  // namespace
+
+void drawBand(ui::Canvas& canvas, const DrawContext& context, const BandData& data,
+              ui::BandDesign design) {
+  const bool large = design == ui::BandDesign::kLargeClock;
+  const SentenceBox& box = large ? kLargeClockSentence : kClassicSentence;
+  const WeatherNow now = weatherNow(context, data);
+  if (large) {
+    drawLargeClock(canvas, context);
+    drawLargeClockWeather(canvas, now);
+  } else {
+    drawHeaderLine(canvas, context);
+    drawClassicWeather(canvas, now);
+  }
+
   const std::vector<Part> parts = sentenceParts(context, data);
-  const SentenceLayout layout = layoutParts(greetingNow(context, parts.empty()), parts);
-  const ui::Font& font = ui::fonts::kFraunces38;
-  const int first = 82;
-  const int step = 44;
+  const SentenceLayout layout =
+      layoutParts(greetingNow(context, parts.empty()), parts, nullptr, box);
   for (size_t i = 0; i < layout.lines.size(); i++) {
-    ui::drawText(canvas, font, kSentenceX, first + step * static_cast<int>(i), layout.lines[i]);
-  }
-
-  // Weather picture with the temperature of now.
-  bool picture_drawn = false;
-  if (data.forecast != nullptr) {
-    const WeatherSummary s = summarize(*data.forecast, context.now_s);
-    if (s.valid) {
-      picture_drawn = true;
-      const ui::Icon& picture = ui::bandIcon(s.picture);
-      ui::drawIcon(canvas, kPictureX, kPictureY, picture);
-      const ui::Font& font = ui::fonts::kFraunces38;  // as the sentence (2026-10-29)
-      const std::string now = nowText(s, context.language);
-      const int width = ui::textWidth(font, now);
-      const int x =
-          std::min(kPictureX + inkCentre(picture) - width / 2, ui::kScreenWidth - kHeaderX - width);
-      ui::drawText(canvas, font, x, kNowBaseline, now);
-    }
-  }
-
-  // Placeholder for the picture and the temperature: no weather set up, or
-  // no fresh data (old data stays out of the band).
-  if (!picture_drawn) {
-    const ui::Icon& picture = ui::bandIcon(ui::WeatherIcon::kCloudy);
-    drawDottedIcon(canvas, kPictureX, kPictureY, picture);
-    const ui::Font& font = ui::fonts::kFraunces38;
-    const std::string none = "\u2013\u00b0";
-    const int width = ui::textWidth(font, none);
-    ui::drawText(canvas, font, kPictureX + inkCentre(picture) - width / 2, kNowBaseline, none);
+    ui::drawText(canvas, ui::fonts::kFraunces38, kSentenceX,
+                 box.baseline + kSentenceStep * static_cast<int>(i), layout.lines[i]);
   }
 
   canvas.hLine(kHeaderX, kRuleY, ui::kScreenWidth - 2 * kHeaderX, Color::kBlack);
@@ -306,7 +424,7 @@ void BandView::draw(ui::Canvas& canvas, const DrawContext& context) {
       }
     }
   }
-  drawBand(canvas, context, data);
+  drawBand(canvas, context, data, design_);
 }
 
 }  // namespace widgets::briefing

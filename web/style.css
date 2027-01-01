@@ -226,6 +226,14 @@ button.busy::before { content: ""; display: inline-block; width: 12px; height: 1
 .sketch .band p { margin: 0; font: 5cqw/1.22 Georgia, "Times New Roman", serif; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .sketch .bw { width: 15cqw; display: flex; flex-direction: column; align-items: center; padding-top: 3cqw; font: 4.2cqw/1 Georgia, serif; }
 .sketch .bw svg { width: 12cqw; height: 12cqw; stroke-width: 2; }
+/* With the large clock: clock, date and weather in a row, the sentence below. */
+.sketch .band.large { display: block; }
+.sketch .row1 { display: flex; align-items: center; gap: 2.8cqw; }
+.sketch .row1 b { font: 11cqw/.86 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+.sketch .row1 small { flex: 1; min-width: 0; margin: 0; align-self: flex-end; line-height: 1.5; }
+.sketch .row1 span { font: 7cqw/1 Georgia, serif; font-variant-numeric: lining-nums; }
+.sketch .row1 svg { width: 10cqw; height: 9cqw; stroke-width: 2; }
+.sketch .band.large p { margin-top: 1.6cqw; -webkit-line-clamp: 2; }
 .sketch .band.none svg { stroke-dasharray: 1.5 1.5; }
 .sketch .band.none span { font-family: system-ui, sans-serif; }
 .sketch .cols { flex: 275 0 0; display: flex; min-height: 0; padding: 2% 0; }

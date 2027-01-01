@@ -26,6 +26,8 @@ extern const Font kFraunces24Medium;  // weight 500
 extern const Font kFraunces20;        // weight 420
 extern const Font kFraunces20Bold;    // weight 640
 extern const Font kFraunces18;        // weight 420
+extern const Font kFraunces92Clock;   // weight 400, only "0" to "9", ":" and "-"
+extern const Font kFraunces60Digits;  // weight 400, only "0" to "9", "-", "–" and "°"
 extern const Font kFraunces96Bold;    // weight 640, only the letters of "InkTavla"
 
 }  // namespace ui::fonts

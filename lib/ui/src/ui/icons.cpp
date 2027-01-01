@@ -28,9 +28,12 @@ const Icon& weatherIcon(WeatherIcon kind, int size) {
   return best->icon;
 }
 
-const Icon& bandIcon(WeatherIcon kind) {
-  for (size_t i = 0; i < kBandIconCount; i++) {
-    if (kBandIcons[i].kind == kind) return kBandIcons[i].icon;
+namespace {
+
+// The picture of a kind, or of the one shown instead.
+const Icon& pictureOf(const WeatherIconEntry* icons, size_t count, WeatherIcon kind) {
+  for (size_t i = 0; i < count; i++) {
+    if (icons[i].kind == kind) return icons[i].icon;
   }
   switch (kind) {
     case WeatherIcon::kSnowLight:
@@ -45,10 +48,16 @@ const Icon& bandIcon(WeatherIcon kind) {
     default:
       break;
   }
-  for (size_t i = 0; i < kBandIconCount; i++) {
-    if (kBandIcons[i].kind == kind) return kBandIcons[i].icon;
+  for (size_t i = 0; i < count; i++) {
+    if (icons[i].kind == kind) return icons[i].icon;
   }
-  return kBandIcons[0].icon;
+  return icons[0].icon;
 }
+
+}  // namespace
+
+const Icon& bandIcon(WeatherIcon kind) { return pictureOf(kBandIcons, kBandIconCount, kind); }
+
+const Icon& clockIcon(WeatherIcon kind) { return pictureOf(kClockIcons, kClockIconCount, kind); }
 
 }  // namespace ui

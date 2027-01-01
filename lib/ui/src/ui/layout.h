@@ -32,6 +32,10 @@ inline constexpr int kMarginBottom = 15;
 inline constexpr int kBriefingBandHeight = 205;
 inline constexpr int kBriefingHeaderHeight = 44;
 inline constexpr int kBriefingClockAreaWidth = 600;
+// The same with the large clock: the clock alone, and next to it the date
+// and the weather.
+inline constexpr int kLargeClockHeaderHeight = 98;
+inline constexpr int kLargeClockAreaWidth = 264;
 inline constexpr int kBriefingContentBottom = kScreenHeight - kMarginBottom;
 
 // Widths of the columns (size steps) and the gap between two columns. Band
@@ -43,6 +47,12 @@ inline constexpr int kContentWidth = kScreenWidth - 2 * kMargin;
 inline constexpr int kStepWidthS = 214;
 inline constexpr int kStepWidthM = kContentWidth - 2 * kStepWidthS - 2 * kColumnGap;
 inline constexpr int kStepWidthL = (kContentWidth - kColumnGap) / 2;
+
+// The two designs of the band.
+enum class BandDesign {
+  kClassic,     // date and clock in one line, a large weather picture
+  kLargeClock,  // large clock, date and weather in one row, the sentence below
+};
 
 struct Rect {
   int x = 0;
@@ -95,6 +105,7 @@ struct LayoutOptions {
   int wide_column = 0;
   // Dotted vertical lines between the columns (on by default).
   bool dividers = true;
+  BandDesign band = BandDesign::kClassic;
 };
 
 // Content area of column i (see Layout::content).

@@ -70,6 +70,7 @@ Part bandPart(const std::vector<Section>& sections, const BandContext& context) 
   const bool kind = line != first->line;
   part.shorter =
       de ? line + " um\u00a0" + time + " fällt aus." : line + " at\u00a0" + time + " cancelled.";
+  if (de) part.terse = line + "\u00a0um\u00a0" + time + " entfällt.";
   const std::string main = de ? (male ? "Der " : "Die ") + line + " um\u00a0" + time + " nach " +
                                     first->destination + " fällt aus"
                               : (kind ? "" : "The ") + line + " at\u00a0" + time + " to " +

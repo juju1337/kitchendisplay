@@ -84,6 +84,11 @@ FONTS = [
     ("kFraunces20", "fraunces_20.cpp", 420, 20, None, "fraunces", FRAUNCES_SMALL),  # events
     ("kFraunces20Bold", "fraunces_20_bold.cpp", 640, 20, None, "fraunces"),  # next event
     ("kFraunces18", "fraunces_18.cpp", 420, 18, None, "fraunces", FRAUNCES_SMALL),  # later events
+    # The band with the large clock: the clock and the temperature of now.
+    ("kFraunces92Clock", "fraunces_92_clock.cpp", 400, 92, sorted(set(map(ord, "0123456789:-"))),
+     "fraunces", OVERSAMPLED),
+    ("kFraunces60Digits", "fraunces_60_digits.cpp", 400, 60,
+     sorted(set(map(ord, "0123456789-\u2013\u00b0"))), "fraunces", OVERSAMPLED),
     # Word mark on the start screen: only the letters of "InkTavla".
     ("kFraunces96Bold", "fraunces_96_bold.cpp", 640, 96, sorted(set(map(ord, "InkTavla"))), "fraunces"),
 ]

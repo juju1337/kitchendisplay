@@ -22,8 +22,9 @@
 // gets shorter first or gives way when the sentence does not fit
 // (weather 10, cancellation 20, jam 30, event 40).
 // Lengths (2026-11-24): every widget gives its part in up to three
-// forms, longer, the usual one and shorter; the band picks them so that the
-// sentence fills at least half and at most about 85 % of its three lines (see
+// forms, longer, the usual one and shorter, and a terse one for when a part
+// would be lost otherwise; the band picks them so that the
+// sentence fills at least half and at most about 85 % of its lines (see
 // layoutParts()). Only one widget with something to say tells more, several
 // get shorter. Disruption messages are in
 // their column, not in the sentence. Sources without fresh data
@@ -132,10 +133,12 @@ std::string nowText(const WeatherSummary& summary, ui::Language language);
 // weather as today's), in the evening "Heute Nacht bis 2°."; "" if there
 // is nothing to add. *shortest (if given) gets a form that is shorter
 // still, only where the shorter form is long ("Morgen früh Regen, ab 19 Uhr
-// Schnee – es kann glatt werden."); else "".
+// Schnee – es kann glatt werden."); else "". *terse (if given) gets the
+// form for when a part would be lost otherwise (see Part::terse): "Ab 14 Uhr
+// Regen.", "Morgen bewölkt, bis 9°.".
 std::string weatherSentence(const weather::Forecast& forecast, int64_t now_s, ui::Language language,
                             std::string* shorter = nullptr, std::string* longer = nullptr,
-                            std::string* shortest = nullptr);
+                            std::string* shortest = nullptr, std::string* terse = nullptr);
 
 // The weather sentence as the weather widget's part (rank 10: first and
 // left out last).
@@ -157,10 +160,14 @@ struct FailedSource {
 // several; "" for none.
 std::string failureText(const std::vector<FailedSource>& failed, ui::Language language);
 
+// "Abfahrten: Stand 07:12." for one source with old data; else "".
+std::string failureTerseText(const std::vector<FailedSource>& failed, ui::Language language);
+
 // --- The whole sentence -----------------------------------------------------
 
 // The forms of a part from the longest to the shortest (at least one):
-// longer, text, shorter, shortest, each only if it differs.
+// longer, text, shorter, shortest, each only if it differs; not the terse
+// one, which layoutParts() treats as a last resort.
 std::vector<std::string> partForms(const Part& part);
 
 // The greeting when the sentence has nothing else to say (2026-11-24):

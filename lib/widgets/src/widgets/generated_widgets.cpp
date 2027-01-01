@@ -3,6 +3,7 @@
 
 #include "widgets/calendar/widget.h"
 #include "widgets/db/widget.h"
+#include "widgets/garbage/widget.h"
 #include "widgets/mvg/widget.h"
 #include "widgets/route/widget.h"
 #include "widgets/weather/widget.h"
@@ -13,6 +14,8 @@
 #include "widgets/calendar/setup.h"
 #include "widgets/db/api.h"
 #include "widgets/db/setup.h"
+#include "widgets/garbage/api.h"
+#include "widgets/garbage/setup.h"
 #include "widgets/mvg/api.h"
 #include "widgets/mvg/setup.h"
 #include "widgets/route/api.h"
@@ -49,6 +52,12 @@ const std::vector<WidgetType>& widgetTypes() {
          return calendar::createSource(section, services.calendar, issues);
        },
        calendar::createView, &calendar::kSecret, calendar::name},
+      {"garbage", ui::SizeStep::kS, true, false, true,
+       [](JsonObjectConst root, const Services& services, core::ConfigIssues& issues) {
+         const JsonObjectConst section = core::widgetSection(root, "garbage");
+         return garbage::createSource(section, services.garbage, issues);
+       },
+       garbage::createView, nullptr, garbage::name},
       {"route", ui::SizeStep::kM, true, false, true,
        [](JsonObjectConst root, const Services& services, core::ConfigIssues& issues) {
          const JsonObjectConst section = core::widgetSection(root, "route");
@@ -72,6 +81,7 @@ Services deviceServices() {
   s.db = db::deviceSource();
   s.weather = weather::deviceSource();
   s.calendar = calendar::deviceSource();
+  s.garbage = garbage::deviceSource();
   s.route = route::deviceSource();
   return s;
 }
